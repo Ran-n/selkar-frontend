@@ -1,0 +1,19 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/24 12:22:00.635144
+#+ Revised: 	2026/12/24 12:22:00.635144
+# ------------------------------------------------------------------------------
+
+[alias]
+# The tests under cargo-llvm-cov, failing below the line gate. The app crate only launches Dioxus, which needs a window:
+# tests/web and tests/android start it for real.
+coverage = ["llvm-cov", "--locked", "--workspace", "--failure-mode", "all", "--fail-under-lines", "90", "--ignore-filename-regex", "crates.app.", "--show-missing-lines"]
+
+# Android linkers for dx on Windows: dx 0.7.10 passes Windows paths in an argument file clang misreads, so these
+# wrappers fix the file first (packaging/android/ndk_link.py). On another host set CARGO_TARGET_<TRIPLE>_LINKER to the
+# NDK's clang, which overrides this file.
+[target.x86_64-linux-android]
+linker = "packaging/android/link-x86_64-linux-android.cmd"
+
+[target.aarch64-linux-android]
+linker = "packaging/android/link-aarch64-linux-android.cmd"

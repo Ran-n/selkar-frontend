@@ -1,0 +1,20 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/24 12:22:06.524567
+#+ Revised: 	2026/12/24 12:22:06.524567
+# ------------------------------------------------------------------------------
+
+[package]
+name = "selkar-i18n"
+description = "Every text the app shows, in every language"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]

@@ -1,0 +1,74 @@
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/24 12:22:14.408173
++ Revised: 	2026/12/24 12:22:14.408173
+-->
+
+# Development guide
+
+[README](../README.md) · **Development guide** · [Design decisions](design-decisions.md) · [The name](name.md)
+
+## Get it
+
+| Forge | HTTPS | SSH |
+| --- | --- | --- |
+| GitHub | `https://github.com/Ran-n/selkar-frontend.git` | `git@github.com:Ran-n/selkar-frontend.git` |
+| GitLab | `https://gitlab.com/Ran-n/selkar-frontend.git` | `git@gitlab.com:Ran-n/selkar-frontend.git` |
+
+You need Rust (`rust-toolchain.toml` pins the version), `dx` 0.7.10 and [uv](https://docs.astral.sh/uv/) for the Python
+tests.
+
+## Run
+
+In `crates/app/selkar`: `dx serve --platform web` or `dx serve --platform desktop`, with the backend on
+`127.0.0.1:8000`.
+
+- **Web** asks its own address for `/api`; `dx` passes that on to the backend (`Dioxus.toml`).
+- **Desktop and Android** ask `SELKAR_API_URL`, read when the app is built; without it, `http://127.0.0.1:8000`.
+
+## Android
+
+Set `ANDROID_HOME`, `NDK_HOME` and `JAVA_HOME`, then in `crates/app/selkar`:
+
+```sh
+SELKAR_API_URL=http://127.0.0.1:8768 dx build --platform android --target x86_64-linux-android
+```
+
+`aarch64-linux-android` is for a phone. To reach a backend on the computer, run
+`adb -s <emulator> reverse tcp:8000 tcp:8000`.
+
+- Permissions go in `packaging/android/AndroidManifest.xml`: `dx` ignores the ones in `Dioxus.toml` when it is given a
+  manifest.
+- On Windows, linking goes through `packaging/android/ndk_link.py`, because `dx` 0.7.10 writes paths clang misreads.
+
+## Test
+
+`bash packaging/ci.sh` runs every check but Android's: ruff, format and Clippy, the tests with a line-coverage gate,
+`cargo audit`, and the home screen in a real browser. Run it before every push to `main`. GitHub runs it for pull
+requests, or by hand with `gh workflow run ci.yml --ref <branch>`.
+
+- `tests/web/home.py` checks both languages, light and dark, at phone and desktop size. `--server URL` uses a real
+  backend instead of a stand-in, and `--shots DIR` keeps the pictures.
+- `python tests/android/home.py emulator-5554` does the same on an emulator with the build above, in both themes. It
+  refuses a real phone, and removes the app at the end.
+
+## Layout
+
+```
+selkar-frontend/
+├── crates/
+│   ├── app/selkar              starts the app on each platform; Dioxus.toml
+│   ├── model/connection        whether the server can be reached
+│   ├── model/i18n              every text, in every language
+│   ├── platform/backend        the server over HTTP
+│   ├── platform/locale         the language the device asks for
+│   ├── ui/shared               the theme and the controls
+│   ├── ui/home                 the home screen
+│   └── ui/workspace            the shell that places the screens
+├── vendor/dioxus-desktop       a patched copy (PATCHED.md says why)
+├── packaging/                  ci.sh, and Android's manifest, activity and linker
+├── tests/                      the app on the web and on Android
+└── docs/
+```
+
+A new language is one more `Strings` in `crates/model/i18n`; a missing text doesn't compile.

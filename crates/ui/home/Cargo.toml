@@ -1,0 +1,36 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/24 12:22:10.842325
+#+ Revised: 	2026/12/24 12:22:10.842325
+# ------------------------------------------------------------------------------
+
+[package]
+name = "selkar-ui-home"
+description = "The home screen"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+authors.workspace = true
+publish.workspace = true
+autotests = false
+
+[lints]
+workspace = true
+
+[dependencies]
+selkar-backend-client.workspace = true
+selkar-connection.workspace = true
+selkar-i18n.workspace = true
+selkar-ui-shared.workspace = true
+dioxus.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+dioxus-ssr.workspace = true
+tokio.workspace = true
+serde_json.workspace = true
+wiremock.workspace = true
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"

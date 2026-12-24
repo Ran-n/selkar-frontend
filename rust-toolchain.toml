@@ -1,0 +1,12 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/24 12:22:21.373531
+#+ Revised: 	2026/12/24 12:22:21.373531
+# ------------------------------------------------------------------------------
+
+# The pinned compiler, and every platform the app builds for.
+[toolchain]
+channel = "1.95.0"
+profile = "minimal"
+components = ["clippy", "rustfmt", "llvm-tools-preview"]
+targets = ["wasm32-unknown-unknown", "aarch64-linux-android", "x86_64-linux-android"]

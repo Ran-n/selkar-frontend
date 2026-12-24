@@ -1,0 +1,91 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/24 12:22:12.797560
++ Revised: 	2026/12/24 12:22:12.797560
+*/
+
+:root {
+    color-scheme: light dark;
+    --ground: #f4f1ea;
+    --surface: #fffdf8;
+    --line: #d8d0c0;
+    --text: #24211c;
+    --text-soft: #5d564a;
+    --accent: #8a4b1f;
+    --on-accent: #fffdf8;
+    --good: #2c6a45;
+    --bad: #a3302a;
+    --off: #ddd6c8;
+    --on-off: #6a6356;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --ground: #191713;
+        --surface: #24211c;
+        --line: #403a30;
+        --text: #f1ece1;
+        --text-soft: #b9b0a0;
+        --accent: #e0a070;
+        --on-accent: #24160b;
+        --good: #86c9a0;
+        --bad: #f0968d;
+        --off: #39342b;
+        --on-off: #a39a8a;
+    }
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font: 1rem/1.5 system-ui, sans-serif;
+}
+
+.home {
+    min-height: 100dvh;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    text-align: center;
+}
+
+.home h1 { margin: 0; font-size: 2.75rem; line-height: 1.1; letter-spacing: -0.02em; }
+.home .tagline { margin: 0.75rem 0 0; max-width: 26rem; color: var(--text-soft); }
+
+.connection {
+    width: 100%;
+    max-width: 22rem;
+    padding: 1.25rem;
+    display: grid;
+    gap: 0.75rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+}
+
+.connection p { margin: 0; }
+.connection .state { font-weight: 600; }
+.connection .hint { color: var(--text-soft); }
+.connection[data-state="connected"] .state { color: var(--good); }
+.connection[data-state="unreachable"] .state { color: var(--bad); }
+
+button.primary {
+    min-height: 3rem;
+    padding: 0 1.25rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: var(--accent);
+    color: var(--on-accent);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button.primary:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+button.primary:disabled { background: var(--off); color: var(--on-off); cursor: default; }

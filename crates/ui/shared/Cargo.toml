@@ -1,0 +1,22 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/24 12:22:12.242644
+#+ Revised: 	2026/12/24 12:22:12.242644
+# ------------------------------------------------------------------------------
+
+[package]
+name = "selkar-ui-shared"
+description = "The look and the controls every screen uses"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+selkar-i18n.workspace = true
+dioxus.workspace = true

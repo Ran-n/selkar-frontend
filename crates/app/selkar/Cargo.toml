@@ -1,0 +1,28 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/24 12:22:03.022877
+#+ Revised: 	2026/12/24 12:22:03.022877
+# ------------------------------------------------------------------------------
+
+[package]
+name = "selkar"
+description = "Selkar: preorders, sign-ups and their status"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+selkar-ui-workspace.workspace = true
+dioxus = { workspace = true, features = ["launch", "logger"] }
+
+[features]
+default = []
+web = ["dioxus/web"]
+desktop = ["dioxus/desktop"]
+mobile = ["dioxus/mobile"]

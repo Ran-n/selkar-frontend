@@ -1,0 +1,21 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/24 12:22:05.389262
+#+ Revised: 	2026/12/24 12:22:05.389262
+# ------------------------------------------------------------------------------
+
+[package]
+name = "selkar-connection"
+description = "Whether the app can reach the server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true

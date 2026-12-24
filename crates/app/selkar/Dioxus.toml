@@ -1,0 +1,28 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/24 12:22:03.689702
+#+ Revised: 	2026/12/24 12:22:03.689702
+# ------------------------------------------------------------------------------
+
+[application]
+name = "selkar"
+android_manifest = "../../../packaging/android/AndroidManifest.xml"
+android_main_activity = "../../../packaging/android/MainActivity.kt"
+
+[web.app]
+title = "Selkar"
+
+# The web app asks its own origin for /api; while developing, dx passes that on to the local server.
+[[web.proxy]]
+backend = "http://127.0.0.1:8000/api/"
+
+[bundle]
+identifier = "com.breren.selkar"
+publisher = "Breren"
+short_description = "Preorders, sign-ups and their status"
+copyright = "Ran#"
+
+[android]
+identifier = "com.breren.selkar"
+# the web view's activity needs it, and dx's own list doesn't have it (vendor/dioxus-desktop/PATCHED.md)
+gradle_dependencies = ["androidx.lifecycle:lifecycle-process:2.8.7"]

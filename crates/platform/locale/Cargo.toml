@@ -1,0 +1,22 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/24 12:22:09.806368
+#+ Revised: 	2026/12/24 12:22:09.806368
+# ------------------------------------------------------------------------------
+
+[package]
+name = "selkar-locale"
+description = "The language the device asks for"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+selkar-i18n.workspace = true
+sys-locale.workspace = true
