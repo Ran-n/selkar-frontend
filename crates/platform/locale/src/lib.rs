@@ -1,17 +1,27 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:10.195537
-+ Revised: 	2026/12/24 12:22:10.195537
++ Revised: 	2026/12/24 15:15:33.654698
 */
 
-//! The language the device asks for.
+//! The language the device asks for, and its time zone.
 
+use jiff::tz::TimeZone;
 use selkar_i18n::Lang;
 
 /// The first of the device's languages that the app has, else English.
 #[must_use]
 pub fn device_language() -> Lang {
     first_known(sys_locale::get_locales())
+}
+
+/// The device's time zone, else UTC.
+#[must_use]
+pub fn device_zone() -> TimeZone {
+    TimeZone::try_system().unwrap_or_else(|error| {
+        tracing::warn!(target: "selkar::locale", %error, "the device has no time zone; using UTC");
+        TimeZone::UTC
+    })
 }
 
 fn first_known(tags: impl Iterator<Item = String>) -> Lang {

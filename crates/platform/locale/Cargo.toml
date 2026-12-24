@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/24 12:22:09.806368
-#+ Revised: 	2026/12/24 12:22:09.806368
+#+ Revised: 	2026/12/24 15:15:33.616029
 # ------------------------------------------------------------------------------
 
 [package]
@@ -19,4 +19,6 @@ workspace = true
 
 [dependencies]
 selkar-i18n.workspace = true
+jiff.workspace = true
+tracing.workspace = true
 sys-locale.workspace = true

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 14:19:15.064331
-+ Revised: 	2026/12/24 14:19:15.064331
++ Revised: 	2026/12/24 15:15:33.557852
 */
 
 //! A stand-in server, and a token store in memory.
@@ -82,7 +82,7 @@ pub fn error(status: u16, code: &str) -> ResponseTemplate {
 }
 
 /// One of the server's exact answers.
-fn contract(file: &str) -> Value {
+pub fn contract(file: &str) -> Value {
     serde_json::from_str(file).unwrap()
 }
 

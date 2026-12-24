@@ -1,4 +1,11 @@
-"""The built page and /api on one origin, as in production: /api goes to a real server or to the stand-in."""
+#!/usr/bin/env python3
+"""
+Authors: Ran# <ran.hash@proton.me>
+Created: 2026/12/24 15:15:35.641522
+Revised: 2026/12/24 15:15:35.641522
+
+The built page and /api on one origin, as in production: /api goes to a real server or to the stand-in.
+"""
 
 import contextlib
 import functools
@@ -36,7 +43,7 @@ class Site(http.server.SimpleHTTPRequestHandler):
     def do_POST(self) -> None:
         self.api()
 
-    do_PATCH = do_DELETE = do_POST
+    do_PATCH = do_PUT = do_DELETE = do_POST
 
     def api(self) -> None:
         body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
@@ -74,8 +81,9 @@ class Site(http.server.SimpleHTTPRequestHandler):
         if status != 204:
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
+        with contextlib.suppress(ConnectionError):  # the app drops a question it no longer needs the answer to
+            self.end_headers()
+            self.wfile.write(body)
 
     def log_message(self, format: str, *args: object) -> None:
         _log.debug(format, *args)

@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/24 12:22:13.667142
-#+ Revised: 	2026/12/24 12:22:13.667142
+#+ Revised: 	2026/12/24 15:15:34.891746
 # ------------------------------------------------------------------------------
 
 [package]
@@ -19,6 +19,7 @@ autotests = false
 workspace = true
 
 [dependencies]
+selkar-i18n.workspace = true
 selkar-accounts.workspace = true
 selkar-backend-client.workspace = true
 selkar-connection.workspace = true
@@ -26,13 +27,14 @@ selkar-credentials.workspace = true
 selkar-locale.workspace = true
 selkar-ui-account.workspace = true
 selkar-ui-admin.workspace = true
+selkar-ui-buying.workspace = true
+selkar-ui-selling.workspace = true
 selkar-ui-home.workspace = true
 selkar-ui-shared.workspace = true
 dioxus.workspace = true
 
 [target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
 dioxus-ssr.workspace = true
-selkar-i18n.workspace = true
 serde_json.workspace = true
 tokio.workspace = true
 wiremock.workspace = true

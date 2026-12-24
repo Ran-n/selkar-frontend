@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/24 14:19:15.605211
-Revised: 2026/12/24 14:19:15.605211
+Revised: 2026/12/24 15:15:35.898034
 
 A stand-in for selkar-backend, in memory: just enough of its API (docs/api.md there) to walk through the app.
 """
@@ -10,6 +10,8 @@ A stand-in for selkar-backend, in memory: just enough of its API (docs/api.md th
 import itertools
 import re
 from typing import Any
+
+from trade_stand_in import Trade
 
 Answer = tuple[int, Any, str | None]  # status, body, session cookie to set ("" ends it)
 COOKIE = "__Host-selkar"
@@ -28,6 +30,7 @@ class StandIn:
         self.sessions: dict[str, str] = {}
         self.shops: dict[int, dict] = {}
         self.numbers = itertools.count(1)
+        self.trade = Trade(self.shops, self.accounts)
 
     def answer(self, route: str, query: dict[str, str], body: dict, session: str) -> Answer:
         """Answers `"METHOD /path"` under /api/v1."""
@@ -45,6 +48,8 @@ class StandIn:
             return 204, None, ""
         if " /admin/" in route:
             return self.admin(route, query, body) if account["is_admin"] else _error(403, "forbidden")
+        if "reservation" in route or "/preorders" in route:
+            return self.trade.answer(route, query, body, account)
         return self.own(route, body, account)
 
     def sign_up(self, body: dict) -> Answer:

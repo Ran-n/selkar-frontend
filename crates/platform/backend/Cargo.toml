@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/24 12:22:08.423979
-#+ Revised: 	2026/12/24 12:22:08.423979
+#+ Revised: 	2026/12/24 15:15:33.138780
 # ------------------------------------------------------------------------------
 
 [package]
@@ -20,6 +20,7 @@ workspace = true
 
 [dependencies]
 selkar-accounts.workspace = true
+selkar-preorders.workspace = true
 selkar-connection.workspace = true
 reqwest.workspace = true
 serde.workspace = true
@@ -33,6 +34,7 @@ web-sys.workspace = true
 tokio.workspace = true
 
 [target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+jiff.workspace = true
 tokio.workspace = true
 wiremock.workspace = true
 

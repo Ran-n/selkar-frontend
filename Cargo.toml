@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/24 12:22:02.312020
-#+ Revised: 	2026/12/24 12:22:02.312020
+#+ Revised: 	2026/12/24 15:15:32.394009
 # ------------------------------------------------------------------------------
 
 # Selkar's app: one workspace, layers as crate groups (docs/design-decisions.md).
@@ -20,9 +20,12 @@ publish = false
 
 [workspace.dependencies]
 selkar-accounts = { path = "crates/model/accounts" }
+selkar-preorders = { path = "crates/model/preorders" }
 selkar-android = { path = "crates/platform/android" }
 selkar-credentials = { path = "crates/platform/credentials" }
 selkar-ui-account = { path = "crates/ui/account" }
+selkar-ui-buying = { path = "crates/ui/buying" }
+selkar-ui-selling = { path = "crates/ui/selling" }
 selkar-ui-admin = { path = "crates/ui/admin" }
 selkar-i18n = { path = "crates/model/i18n" }
 selkar-connection = { path = "crates/model/connection" }
@@ -33,6 +36,8 @@ selkar-ui-home = { path = "crates/ui/home" }
 selkar-ui-workspace = { path = "crates/ui/workspace" }
 dioxus = { version = "=0.7.10" }
 dioxus-ssr = { version = "=0.7.10" }
+# `js` and the bundled time zones are for the web, which has no zone files
+jiff = { version = "0.2", features = ["serde", "js", "tzdb-bundle-platform"] }
 jni = "0.21"
 keyring = "4.2"
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }

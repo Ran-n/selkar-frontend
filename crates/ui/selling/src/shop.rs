@@ -1,54 +1,68 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
-+ Created: 	2026/12/24 14:19:15.221352
-+ Revised: 	2026/12/24 14:19:15.221352
++ Created: 	2026/12/24 15:15:33.955519
++ Revised: 	2026/12/24 15:15:33.955519
 */
 
-//! Your shop: applying for one, where the application stands, and editing it in place.
+//! Your shop: applying for one, where the application stands, editing it in place, and its preorders.
 
 use dioxus::prelude::*;
 use selkar_accounts::{Failure, Refusal, Vendor, VendorStatus};
 use selkar_backend_client::Backend;
-use selkar_ui_shared::{Area, Button, Field, FieldKind, Problem, Weight, use_failure, use_strings};
+use selkar_ui_shared::{
+    Area, Button, Field, FieldKind, Loaded, Problem, Trouble, Weight, use_failure, use_loaded, use_remembered,
+    use_strings,
+};
 
-/// The shop's part of the account screen.
+use crate::one::OwnPreorder;
+use crate::preorders::Preorders;
+
+/// The vendor's screen: the shop with its preorders, or one of them. The one that is open is remembered.
 #[component]
-pub(crate) fn Shop() -> Element {
+pub fn ShopScreen() -> Element {
     let texts = use_strings();
     let backend = use_context::<Backend>();
-    let (failure, note) = use_failure();
-    let mut vendor = use_signal(|| None::<Option<Vendor>>);
-    let mut editing = use_signal(|| false);
-    let load = use_callback(move |()| {
+    let vendor = use_loaded(move || {
         let backend = backend.clone();
-        spawn(async move {
-            match backend.my_vendor().await {
-                Ok(found) => {
-                    vendor.set(Some(found));
-                    note.call(None);
-                }
-                Err(reason) => note.call(Some(reason)),
-            }
-        });
+        async move { backend.my_vendor().await }
     });
-    use_hook(move || load.call(()));
+    let mut open = use_remembered("selling.open", "");
+    let shop = (vendor.value)().flatten();
+    let is_approved = shop.as_ref().is_some_and(|shop| shop.status == VendorStatus::Approved);
+    let opened = open.read().parse::<i64>().ok().filter(|_| is_approved);
+    if let Some(id) = opened {
+        return rsx! { OwnPreorder { id, onback: move |()| open.set(String::new()) } };
+    }
+    rsx! {
+        main { class: "page",
+            h1 { {texts.selling.shop} }
+            Profile { vendor }
+            if let Some(shop) = shop.filter(|_| is_approved) {
+                Preorders { shop: shop.id, onopen: move |id: i64| open.set(id.to_string()) }
+            }
+        }
+    }
+}
+
+/// The shop itself.
+#[component]
+fn Profile(vendor: Loaded<Option<Vendor>>) -> Element {
+    let texts = use_strings();
+    let mut editing = use_signal(|| false);
+    let mut value = vendor.value;
     let saved = move |new: Vendor| {
-        vendor.set(Some(Some(new)));
+        value.set(Some(Some(new)));
         editing.set(false);
     };
     let changed = move |()| {
         editing.set(false);
-        load.call(());
+        vendor.reload.call(());
     };
-    let is_unreachable = failure() == Some(Failure::Unreachable);
     rsx! {
         section { class: "card",
             h2 { {texts.your_shop} }
-            Problem { failure: failure() }
-            if is_unreachable {
-                Button { label: texts.retry, weight: Weight::Plain, onclick: move |()| load.call(()) }
-            }
-            match vendor() {
+            Trouble { failure: (vendor.failure)(), onretry: vendor.reload }
+            match value() {
                 None => rsx! {},
                 Some(shop) if editing() => rsx! {
                     Editor { shop, onsaved: saved, onchanged: changed, oncancel: move |()| editing.set(false) }

@@ -1,3 +1,9 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/24 15:15:35.216718
++ Revised: 	2026/12/24 15:36:27.663801
+*/
+
 //! Which screen the shell shows, and what is on it. The clicks and the typing are tested in a real browser (tests/web).
 #![cfg(not(target_arch = "wasm32"))]
 
@@ -37,8 +43,15 @@ impl TokenStore for Held {
 
 /// The app's HTML once it shows `wanted`, a text in this computer's language.
 async fn screen_with(base: String, token: Option<&'static str>, wanted: Pick) -> String {
+    room_with("preorders", (base, token), wanted).await
+}
+
+/// The same, starting on the screen called `room`.
+async fn room_with(room: &str, (base, token): (String, Option<&'static str>), wanted: Pick) -> String {
     let backend = Backend::at(base, Duration::from_secs(2), Some(Arc::new(Held(token))));
-    let mut dom = VirtualDom::new_with_props(ShellWith, ShellProps::builder().backend(backend).build());
+    let kept = [("7.room".to_owned(), room.to_owned())].into();
+    let props = ShellProps::builder().backend(backend).kept(Some(kept)).build();
+    let mut dom = VirtualDom::new_with_props(ShellWith, props);
     dom.rebuild_in_place();
     let wanted = wanted(selkar_locale::device_language().strings());
     let shown = async {
@@ -91,16 +104,20 @@ async fn without_a_server_a_sign_in_waits_for_a_retry() {
 #[tokio::test]
 async fn an_account_sees_itself_and_an_offer_to_open_a_shop() {
     let server = server(buyer(), None).await;
-    let html = screen_with(server.uri(), Some("t0ken"), |texts| texts.open_shop).await;
+    room_with("shop", (server.uri(), Some("t0ken")), |texts| texts.open_shop).await;
+    let html = room_with("account", (server.uri(), Some("t0ken")), |texts| texts.sign_out).await;
     assert!(html.contains("Uxía") && html.contains("a@example.org"), "{html}");
-    assert!(!html.contains("<nav") && !html.contains(texts().priority), "{html}");
+    assert!(
+        !html.contains(texts().admin) && !html.contains(texts().priority),
+        "{html}"
+    );
 }
 
 #[tokio::test]
 async fn a_priority_account_is_told_and_an_admin_gets_the_way_there() {
     let server = server(json!({ "kind": "priority", "is_admin": true }), None).await;
-    let html = screen_with(server.uri(), Some("t0ken"), |texts| texts.priority).await;
-    assert!(html.contains("<nav") && html.contains(texts().admin), "{html}");
+    let html = room_with("account", (server.uri(), Some("t0ken")), |texts| texts.priority).await;
+    assert!(html.contains(texts().admin), "{html}");
 }
 
 #[tokio::test]
@@ -116,9 +133,34 @@ async fn each_standing_of_a_shop_is_shown_with_its_note() {
             "id": 3, "name": "A Tenda", "description": "Cartas", "status": status, "status_note": "Porque si"
         });
         let server = server(buyer(), Some(shop)).await;
-        let html = screen_with(server.uri(), Some("t0ken"), wanted).await;
+        let html = room_with("shop", (server.uri(), Some("t0ken")), wanted).await;
         assert!(html.contains("A Tenda") && html.contains("Porque si"), "{html}");
     }
+}
+
+#[tokio::test]
+async fn preorders_and_sign_ups_are_listed_with_their_standing() {
+    let server = server(buyer(), None).await;
+    for (route, file) in [
+        (
+            "/api/v1/preorders",
+            include_str!("../../../../../contract/preorders-expanded.json"),
+        ),
+        (
+            "/api/v1/me/reservations",
+            include_str!("../../../../../contract/reservations-with-preorder.json"),
+        ),
+    ] {
+        let reply = ResponseTemplate::new(200).set_body_raw(file, "application/json");
+        Mock::given(path(route)).respond_with(reply).mount(&server).await;
+    }
+    let html = screen_with(server.uri(), Some("t0ken"), |_| "Caixa").await;
+    assert!(html.contains("A Tenda") && html.contains("40"), "{html}");
+    let html = room_with("sign_ups", (server.uri(), Some("t0ken")), |texts| {
+        texts.preorders.waiting
+    })
+    .await;
+    assert!(html.contains(texts().preorders.open), "{html}");
 }
 
 fn buyer() -> Value {

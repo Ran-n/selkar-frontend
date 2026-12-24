@@ -1,16 +1,20 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:06.875337
-+ Revised: 	2026/12/24 14:19:14.767135
++ Revised: 	2026/12/24 15:15:32.636808
 */
 
 //! Every text the app shows, in every language. A language is one [`Strings`], so a missing text
 //! doesn't compile.
 
 mod locales;
+mod preorder_strings;
 mod strings;
+mod values;
 
+pub use preorder_strings::{PreorderStrings, SellingStrings};
 pub use strings::Strings;
+pub use values::fill;
 
 /// A language the app speaks.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -87,6 +91,16 @@ mod tests {
             InvalidName,
             InvalidDescription,
             InvalidNote,
+            InvalidTitle,
+            InvalidPrice,
+            InvalidQuantity,
+            InvalidDate,
+            DeadlinePassed,
+            NotEditable,
+            SignUpsClosed,
+            OverStock,
+            Undecided,
+            VendorNotApproved,
             Changed,
             Other,
         ];

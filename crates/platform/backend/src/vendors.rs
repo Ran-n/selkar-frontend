@@ -1,16 +1,16 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/24 15:15:33.388675
++ Revised: 	2026/12/24 15:15:33.388675
+*/
+
 //! Shops: applying and editing for the owner, deciding for admins.
 
 use reqwest::Method;
 use selkar_accounts::{Failure, Vendor, VendorStatus};
-use serde::Deserialize;
 use serde_json::json;
 
-use crate::{Backend, found};
-
-#[derive(Deserialize)]
-struct List {
-    data: Vec<Vendor>,
-}
+use crate::{Backend, List, found};
 
 impl Backend {
     /// The signed-in account's shop.
@@ -33,7 +33,7 @@ impl Backend {
         let request = self
             .request(Method::GET, "admin/vendors")
             .query(&[("status", "pending"), ("limit", "100")]);
-        self.answer::<List>(request).await.map(|list| list.data)
+        self.answer::<List<Vendor>>(request).await.map(|list| list.data)
     }
 
     /// For admins: decides about a shop.

@@ -1,4 +1,10 @@
-"""The app in a real browser, from no server to a priority account, light and dark, in Galician and English.
+#!/usr/bin/env python3
+"""
+Authors: Ran# <ran.hash@proton.me>
+Created: 2026/12/24 15:15:35.998022
+Revised: 2026/12/24 15:15:35.998022
+
+The app in a real browser, from no server to units collected, light and dark, in Galician and English.
 
 Usage: uv run --no-project --with playwright python tests/web/walk.py PUBLIC [--server URL] [--shots DIR]
 PUBLIC is the folder `dx build --platform web` made. Without --server a stand-in answers (stand_in.py). A real server
@@ -6,72 +12,20 @@ needs an account admin@example.org that is an admin, with the password below (do
 """
 
 import argparse
+import concurrent.futures
 import itertools
 import logging
 from pathlib import Path
 
-import look
-from playwright.sync_api import Browser, Page, expect, sync_playwright
+import trade
+from playwright.sync_api import Browser, expect, sync_playwright
 from served import Site, serve
+from walker import PASSWORD, TEXTS, Walk
 
-PASSWORD = "correct horse battery"
 ADMIN = "admin@example.org"
+AT_ONCE = 4
 SIZES = {"phone": (390, 844), "desktop": (1280, 800)}
-TEXTS = {
-    "en-GB": {
-        "unreachable": "Can't reach the server", "retry": "Retry", "email": "Email", "password_field": "Password",
-        "name": "Your name, as others see it", "in": "Sign in", "up": "Create account",
-        "to_up": "I don't have an account yet", "wrong": "Email or password is wrong.",
-        "short": "The password needs at least 12 characters.", "open": "Open a shop", "shop": "Shop name",
-        "what": "What you sell", "apply": "Send for approval", "pending": "Waiting for approval", "admin": "Admin",
-        "note": "Note for the shop (optional)", "reject": "Reject", "approve": "Approve", "edit": "Edit", "save": "Save",
-        "rejected": "Not approved", "approved": "Approved", "find": "Find", "give": "Give priority",
-        "is_priority": "Priority account", "priority": "You have priority", "out": "Sign out",
-    },
-    "gl-ES": {
-        "unreachable": "Non se pode conectar co servidor", "retry": "Tentar de novo", "email": "Correo electrónico",
-        "password_field": "Contrasinal", "name": "O teu nome, como o ven os demais", "in": "Iniciar sesión",
-        "up": "Crear conta", "to_up": "Aínda non teño conta", "wrong": "O correo ou o contrasinal non son correctos.",
-        "short": "O contrasinal debe ter polo menos 12 caracteres.", "open": "Abrir unha tenda", "shop": "Nome da tenda",
-        "what": "Que vendes", "apply": "Enviar para aprobar", "pending": "Pendente de aprobación",
-        "admin": "Administración", "note": "Nota para a tenda (opcional)", "reject": "Rexeitar", "approve": "Aprobar",
-        "edit": "Editar", "save": "Gardar", "rejected": "Non aprobada", "approved": "Aprobada", "find": "Buscar",
-        "give": "Dar prioridade", "is_priority": "Conta prioritaria", "priority": "Tes prioridade",
-        "out": "Pechar sesión",
-    },
-}  # fmt: skip
 _log = logging.getLogger("tests.web.walk")
-_numbers = itertools.count(1)
-
-
-class Walk:
-    """One browser with one language, theme and size."""
-
-    def __init__(self, page: Page, case: tuple[str, str, str], shots: Path | None) -> None:
-        self.page, self.case, self.shots = page, case, shots
-        self.texts = TEXTS[case[0]]
-
-    def press(self, name: str) -> None:
-        self.page.get_by_role("button", name=self.texts[name], exact=True).click()
-
-    def write(self, label: str, text: str) -> None:
-        self.page.get_by_label(self.texts[label]).fill(text)
-
-    def see(self, name: str) -> None:
-        expect(self.page.get_by_text(self.texts[name]).first).to_be_visible(timeout=20_000)
-
-    def look(self, name: str) -> None:
-        locale, scheme, size = self.case
-        look.check(self.page, scheme, self.shots and self.shots / f"{name}-{locale[:2]}-{scheme}-{size}.png")
-
-    def sign_in(self, email: str) -> None:
-        self.write("email", email)
-        self.write("password_field", PASSWORD)
-        self.press("in")
-
-    def sign_out(self) -> None:
-        self.press("out")
-        self.see("to_up")
 
 
 def arrive(walk: Walk, url: str) -> None:
@@ -99,6 +53,7 @@ def sign_up(walk: Walk, email: str) -> None:
     walk.look("3-short-password")
     walk.write("password_field", PASSWORD)
     walk.press("up")
+    walk.press("shop_tab")
     walk.see("open")
     walk.page.reload()
     walk.see("open")
@@ -138,15 +93,14 @@ def give_priority(walk: Walk, email: str) -> None:
     walk.look("9-priority-given")
 
 
-def walk_through(browser: Browser, url: str, case: tuple[str, str, str], shots: Path | None) -> None:
+def walk_through(browser: Browser, url: str, case: tuple[str, str, str, int], shots: Path | None) -> None:
     """The whole way, as one person after another."""
-    locale, scheme, size = case
+    locale, scheme, size, number = case
     width, height = SIZES[size]
     context = browser.new_context(locale=locale, color_scheme=scheme, viewport={"width": width, "height": height})
-    walk = Walk(context.new_page(), case, shots)
+    walk = Walk(context.new_page(), (locale, scheme, size), shots)
     problems: list[str] = []
     walk.page.on("pageerror", lambda error: problems.append(str(error)))
-    number = next(_numbers)
     email, shop = f"buyer{number}@example.org", f"A Tenda {number}"
     arrive(walk, url)
     sign_up(walk, email)
@@ -155,6 +109,7 @@ def walk_through(browser: Browser, url: str, case: tuple[str, str, str], shots: 
     walk.page.reload()
     walk.sign_out()
     walk.sign_in(email)
+    walk.press("shop_tab")
     walk.see("rejected")
     walk.look("8-rejected")
     walk.press("edit")
@@ -166,11 +121,23 @@ def walk_through(browser: Browser, url: str, case: tuple[str, str, str], shots: 
     walk.page.reload()
     walk.sign_out()
     walk.sign_in(email)
-    walk.see("approved")
     walk.see("priority")
-    walk.look("10-approved-with-priority")
+    walk.look("10-priority")
+    walk.press("shop_tab")
+    walk.see("approved")
+    trade.trade(walk, url, (number, email))
     assert not problems, problems
     context.close()
+
+
+def alone(args: argparse.Namespace, case: tuple[str, str, str, int]) -> None:
+    """One case with its own browser and site, so that several can run at once."""
+    if not args.server:
+        Site.stand_in.sign_up({"email": ADMIN, "display_name": "Admin", "password": PASSWORD})
+    with serve(args.public, args.server) as url, sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        walk_through(browser, url, case, args.shots)
+        browser.close()
 
 
 def main() -> None:
@@ -182,14 +149,12 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO)
     if args.shots:
         args.shots.mkdir(parents=True, exist_ok=True)
-    if not args.server:
-        Site.stand_in.sign_up({"email": ADMIN, "display_name": "Admin", "password": PASSWORD})
-    with serve(args.public, args.server) as url, sync_playwright() as playwright:
-        browser = playwright.chromium.launch()
-        for case in itertools.product(TEXTS, ("light", "dark"), SIZES):
-            walk_through(browser, url, case, args.shots)
-        browser.close()
-    _log.info("the app passed in every language, theme and size")
+    cases = [(*case, number) for number, case in enumerate(itertools.product(TEXTS, ("light", "dark"), SIZES), 1)]
+    with concurrent.futures.ProcessPoolExecutor(AT_ONCE) as pool:
+        walks = [pool.submit(alone, args, case) for case in cases]
+        for case, walk in zip(cases, walks, strict=True):
+            walk.result()
+            _log.info("passed: %s", case)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/24 12:22:12.242644
-#+ Revised: 	2026/12/24 12:22:12.242644
+#+ Revised: 	2026/12/24 15:15:34.091282
 # ------------------------------------------------------------------------------
 
 [package]
@@ -18,6 +18,11 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+selkar-locale.workspace = true
+selkar-preorders.workspace = true
+jiff.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
 selkar-accounts.workspace = true
 selkar-backend-client.workspace = true
 selkar-i18n.workspace = true

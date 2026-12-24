@@ -1,0 +1,28 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/24 15:15:37.152846
+#+ Revised: 	2026/12/24 15:15:37.152846
+# ------------------------------------------------------------------------------
+
+[package]
+name = "selkar-ui-selling"
+description = "Your shop, its preorders, and who gets the units"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+selkar-accounts.workspace = true
+selkar-backend-client.workspace = true
+selkar-i18n.workspace = true
+selkar-preorders.workspace = true
+selkar-ui-shared.workspace = true
+selkar-locale.workspace = true
+jiff.workspace = true
+dioxus.workspace = true

@@ -1,6 +1,14 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/24 15:15:33.071484
++ Revised: 	2026/12/24 15:15:33.071484
+*/
+
 //! The texts one language has, and the words for what went wrong.
 
 use selkar_accounts::{Failure, Refusal};
+
+use crate::{PreorderStrings, SellingStrings};
 
 /// One language's texts.
 #[derive(Debug, PartialEq, Eq)]
@@ -121,6 +129,30 @@ pub struct Strings {
     pub signed_out: &'static str,
     /// Anything else.
     pub went_wrong: &'static str,
+    /// A title that is blank or too long.
+    pub invalid_title: &'static str,
+    /// A price that can't be read.
+    pub invalid_price: &'static str,
+    /// An impossible number of units.
+    pub invalid_quantity: &'static str,
+    /// A date that is missing.
+    pub invalid_date: &'static str,
+    /// A deadline in the past.
+    pub deadline_passed: &'static str,
+    /// Something settled.
+    pub not_editable: &'static str,
+    /// Too late.
+    pub sign_ups_closed: &'static str,
+    /// Too many units shared out.
+    pub over_stock_refused: &'static str,
+    /// Ordering too early.
+    pub undecided: &'static str,
+    /// A shop that can't publish.
+    pub vendor_not_approved: &'static str,
+    /// About preorders and sign-ups.
+    pub preorders: PreorderStrings,
+    /// For vendors.
+    pub selling: SellingStrings,
 }
 
 impl Strings {
@@ -146,6 +178,16 @@ impl Strings {
             Refusal::InvalidName => self.invalid_name,
             Refusal::InvalidDescription => self.invalid_description,
             Refusal::InvalidNote => self.invalid_note,
+            Refusal::InvalidTitle => self.invalid_title,
+            Refusal::InvalidPrice => self.invalid_price,
+            Refusal::InvalidQuantity => self.invalid_quantity,
+            Refusal::InvalidDate => self.invalid_date,
+            Refusal::DeadlinePassed => self.deadline_passed,
+            Refusal::NotEditable => self.not_editable,
+            Refusal::SignUpsClosed => self.sign_ups_closed,
+            Refusal::OverStock => self.over_stock_refused,
+            Refusal::Undecided => self.undecided,
+            Refusal::VendorNotApproved => self.vendor_not_approved,
             Refusal::Changed => self.changed,
             Refusal::NotFound | Refusal::Other => self.went_wrong,
         }

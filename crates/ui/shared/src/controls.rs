@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 14:19:15.475495
-+ Revised: 	2026/12/24 14:19:15.475495
++ Revised: 	2026/12/24 15:15:34.317215
 */
 
 //! The controls.
@@ -57,6 +57,16 @@ pub enum FieldKind {
     Password,
     /// A password being made up.
     NewPassword,
+    /// A whole number.
+    Number,
+    /// A price.
+    Price,
+    /// A day.
+    Day,
+    /// A day and a time.
+    Moment,
+    /// Words to look for.
+    Search,
 }
 
 impl FieldKind {
@@ -69,6 +79,20 @@ impl FieldKind {
             Self::Email => ("text", "username"),
             Self::Password => ("password", "current-password"),
             Self::NewPassword => ("password", "new-password"),
+            Self::Number | Self::Price => ("text", "off"),
+            Self::Day => ("date", "off"),
+            Self::Moment => ("datetime-local", "off"),
+            Self::Search => ("search", "off"),
+        }
+    }
+
+    /// The keyboard a phone shows.
+    fn keyboard(self) -> &'static str {
+        match self {
+            Self::Email => "email",
+            Self::Number => "numeric",
+            Self::Price => "decimal",
+            _ => "text",
         }
     }
 }
@@ -78,15 +102,21 @@ impl FieldKind {
 /// The app only listens to it: writing `value` back at each letter would undo the letters typed meanwhile, on the
 /// phones and computers where the page and the app take turns. Changing `value` elsewhere doesn't change what is shown.
 #[component]
-pub fn Field(label: &'static str, kind: FieldKind, value: Signal<String>, hint: Option<&'static str>) -> Element {
+pub fn Field(
+    label: &'static str,
+    kind: FieldKind,
+    value: Signal<String>,
+    hint: Option<&'static str>,
+    #[props(default)] disabled: bool,
+) -> Element {
     let (input, autocomplete) = kind.attributes();
-    let mode = if kind == FieldKind::Email { "email" } else { "text" };
     rsx! {
         label { class: "field",
             span { {label} }
             input {
                 r#type: input,
-                inputmode: mode,
+                inputmode: kind.keyboard(),
+                disabled,
                 autocomplete,
                 autocapitalize: if kind == FieldKind::Email { "none" },
                 initial_value: "{value.peek()}",
@@ -101,11 +131,31 @@ pub fn Field(label: &'static str, kind: FieldKind, value: Signal<String>, hint: 
 
 /// Several lines to write in, under their name.
 #[component]
-pub fn Area(label: &'static str, value: Signal<String>) -> Element {
+pub fn Area(label: &'static str, value: Signal<String>, #[props(default)] disabled: bool) -> Element {
     rsx! {
         label { class: "field",
             span { {label} }
-            textarea { rows: 3, initial_value: "{value.peek()}", oninput: move |event| value.set(event.value()) }
+            textarea { rows: 3, disabled, initial_value: "{value.peek()}", oninput: move |event| value.set(event.value()) }
+        }
+    }
+}
+
+/// One of a few options, each with its value and its name.
+#[component]
+pub fn Choice(
+    label: &'static str,
+    options: Vec<(&'static str, &'static str)>,
+    value: Signal<String>,
+    #[props(default)] disabled: bool,
+) -> Element {
+    rsx! {
+        label { class: "field",
+            span { {label} }
+            select { disabled, onchange: move |event| value.set(event.value()),
+                for (option, name) in options {
+                    option { key: "{option}", value: option, selected: *value.peek() == option, {name} }
+                }
+            }
         }
     }
 }

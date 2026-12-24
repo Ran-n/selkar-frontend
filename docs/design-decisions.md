@@ -1,12 +1,12 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:14.100978
-+ Revised: 	2026/12/24 12:22:14.100978
++ Revised: 	2026/12/24 15:15:35.296852
 -->
 
 # Design decisions
 
-[README](../README.md) · [Development guide](development.md) · **Design decisions** · [The name](name.md)
+[README](../README.md) · [User guide](user-guide.md) · [Development guide](development.md) · **Design decisions** · [The name](name.md)
 
 ## Dioxus 0.7.10 (checked 2026-12-24)
 
@@ -46,3 +46,18 @@ It is never in a plain file. When a store fails, the app logs it and goes on; th
 
 The server answers with a code, and the app says it in the person's language, with what to do next. The browser's own
 form checks are off, because they speak the browser's language.
+
+## Remembered choices live in the page's storage
+
+The app is a page on every platform, so one mechanism, `localStorage`, keeps filters, searches and the last screen
+everywhere. Nothing secret goes in it.
+
+## The app counts units before the server does
+
+While a vendor shares out units, the app says at once when they don't fit, with the same rule as the server. The server
+still decides: if a priority account signed up meanwhile, it refuses and the screen loads again.
+
+## Times are the device's
+
+The server keeps UTC. The app shows and reads times in the device's time zone (`jiff`, which carries its own zone data
+for the web).

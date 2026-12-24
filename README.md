@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:02.470763
-+ Revised: 	2026/12/24 12:22:02.470763
++ Revised: 	2026/12/24 15:36:24.315409
 -->
 
 # Selkar
@@ -12,8 +12,7 @@ Selkar is where shops publish preorders and you sign up for them, then follow ea
 Android and desktop computers, in Galician and English.
 
 > [!NOTE]
-> At its very start: so far you can make an account and open a shop, which an admin approves. Preorders come next, and
-> there is nothing to download yet. The server is in [selkar-backend](https://github.com/Ran-n/selkar-backend).
+> It works, but there is nothing to download yet. The server is in [selkar-backend](https://github.com/Ran-n/selkar-backend).
 
 ## Run from source
 
@@ -33,6 +32,7 @@ dx serve --platform web
 
 | Document | What's in it |
 | --- | --- |
+| [User guide](docs/user-guide.md) | For buyers and for shops |
 | [Development guide](docs/development.md) | Building for each platform, tests, layout |
 | [Design decisions](docs/design-decisions.md) | Why it is built this way |
 | [The name](docs/name.md) | What Selkar means, and what is invented about it |

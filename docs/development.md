@@ -1,12 +1,12 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:14.408173
-+ Revised: 	2026/12/24 14:19:15.526547
++ Revised: 	2026/12/24 15:15:35.358039
 -->
 
 # Development guide
 
-[README](../README.md) · **Development guide** · [Design decisions](design-decisions.md) · [The name](name.md)
+[README](../README.md) · [User guide](user-guide.md) · **Development guide** · [Design decisions](design-decisions.md) · [The name](name.md)
 
 ## Get it
 
@@ -51,11 +51,12 @@ requests, or by hand with `gh workflow run ci.yml --ref <branch>`.
   measured in unit tests; the two walks below go through them, and `.cargo/config.toml` says why.
 - `contract/` holds copies of the backend's exact answers, which the tests of `platform/backend` use. Copy them again when
   they change there.
-- `tests/web/walk.py` walks from no server to a priority account, in both languages, light and dark, at phone and
+- `tests/web/walk.py` walks from no server to units collected, in both languages, light and dark, at phone and
   desktop size. `--shots DIR` keeps the pictures. A stand-in answers it (`tests/web/stand_in.py`); `--server URL` uses a
   real backend, which needs an account `admin@example.org` with the test's password, made an admin with
   `selkar-backend grant-admin admin@example.org`.
-- `python tests/android/walk.py emulator-5554` signs in on an emulator with the build above, in both themes, and checks
+- `uv run --no-project --with playwright python tests/android/walk.py emulator-5554` signs in on an emulator with the build above, in both themes, follows a whole
+  preorder in the app's web view, and checks
   that the sign-in outlives the app and is kept encrypted. It refuses a real phone, and removes the app at the end.
 
 ## Layout
@@ -66,6 +67,7 @@ selkar-frontend/
 │   ├── app/selkar              starts the app on each platform; Dioxus.toml
 │   ├── model/accounts          accounts, shops, and what can go wrong
 │   ├── model/connection        whether the server can be reached
+│   ├── model/preorders         preorders, their form, and ways to share out units
 │   ├── model/i18n              every text, in every language
 │   ├── platform/android        the bridge to the Android activity
 │   ├── platform/backend        the server over HTTP, and the sign-in
@@ -73,7 +75,9 @@ selkar-frontend/
 │   ├── platform/locale         the language the device asks for
 │   ├── ui/shared               the theme and the controls
 │   ├── ui/home                 the first screen, until the server answers
-│   ├── ui/account              signing in and up, your account, your shop
+│   ├── ui/account              signing in and up, your account
+│   ├── ui/buying               finding preorders, signing up, your sign-ups
+│   ├── ui/selling              your shop, its preorders, sharing out
 │   ├── ui/admin                approving shops, setting account types
 │   └── ui/workspace            the shell that places the screens
 ├── contract/                   copies of the backend's answers, for the tests

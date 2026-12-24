@@ -1,10 +1,21 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/24 15:15:33.285346
++ Revised: 	2026/12/24 15:15:33.285346
+*/
+
 //! Selkar's server over HTTP. Every request ends within [`TIMEOUT`]. It also keeps the sign-in: apps send a token from
 //! the system's store, and the web has a cookie the browser sends by itself.
 
 mod accounts;
 mod address;
 mod keep;
+mod preorders;
+mod reservations;
 mod vendors;
+
+pub use preorders::Wanted;
+pub use reservations::Settle;
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -29,6 +40,14 @@ pub struct Backend {
     base: String,
     timeout: Duration,
     keep: Keep,
+}
+
+/// The most entries the server answers at once.
+const PAGE: usize = 100;
+
+#[derive(Deserialize)]
+struct List<T> {
+    data: Vec<T>,
 }
 
 #[derive(Deserialize)]
@@ -80,6 +99,29 @@ impl Backend {
     /// Sends the request and reads what it answers.
     async fn answer<T: DeserializeOwned>(&self, request: RequestBuilder) -> Result<T, Failure> {
         self.send(request).await?.json().await.map_err(unreachable)
+    }
+
+    /// The first `count` entries of a list, in as many requests as it takes. Each one needs the number of the last entry
+    /// before it, so they can't be sent together.
+    async fn pages<T: DeserializeOwned>(
+        &self,
+        path: &str,
+        query: &[(&str, String)],
+        (count, id): (usize, fn(&T) -> i64),
+    ) -> Result<Vec<T>, Failure> {
+        let mut entries: Vec<T> = Vec::new();
+        loop {
+            let limit = (count - entries.len()).min(PAGE);
+            let after = entries.last().map_or(0, id);
+            let page = [("limit", limit.to_string()), ("after", after.to_string())];
+            let request = self.request(Method::GET, path).query(query).query(&page);
+            let List { data } = self.answer(request).await?;
+            let is_last = data.len() < limit;
+            entries.extend(data);
+            if is_last || entries.len() >= count {
+                return Ok(entries);
+            }
+        }
     }
 
     /// Sends the request; an error answer becomes a [`Failure`], and an ended sign-in is forgotten.
