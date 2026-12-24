@@ -9,7 +9,7 @@
 #
 #   scripts   the Python files
 #   rust      format, Clippy for desktop and web with warnings as errors, every test with the line gate, cargo audit
-#   web       the home screen in a real browser
+#   web       the app in a real browser
 #
 # The Android test needs an emulator, so it is run by hand (docs/development.md).
 set -euo pipefail
@@ -33,7 +33,7 @@ web() {
     (cd crates/app/selkar && dx build --platform web)
     # Playwright's own browser: starting the installed Edge from a script crashes Windows 10
     uv run --no-project --with playwright playwright install --only-shell chromium
-    uv run --no-project --with playwright python -I tests/web/home.py target/dx/selkar/debug/web/public
+    uv run --no-project --with playwright python tests/web/walk.py target/dx/selkar/debug/web/public
 }
 
 case "${1:-all}" in

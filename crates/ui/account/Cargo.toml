@@ -1,0 +1,18 @@
+[package]
+name = "selkar-ui-account"
+description = "Signing in and up, your account and your shop"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+selkar-accounts.workspace = true
+selkar-backend-client.workspace = true
+selkar-ui-shared.workspace = true
+dioxus.workspace = true

@@ -19,17 +19,13 @@ autotests = false
 workspace = true
 
 [dependencies]
-selkar-backend-client.workspace = true
 selkar-connection.workspace = true
-selkar-i18n.workspace = true
 selkar-ui-shared.workspace = true
 dioxus.workspace = true
 
 [target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
 dioxus-ssr.workspace = true
-tokio.workspace = true
-serde_json.workspace = true
-wiremock.workspace = true
+selkar-i18n.workspace = true
 
 [[test]]
 name = "it"

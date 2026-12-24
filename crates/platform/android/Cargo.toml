@@ -1,0 +1,21 @@
+[package]
+name = "selkar-android"
+description = "The bridge to the running Android activity"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+# This crate alone may use unsafe code: the pointers Android hands over need it.
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+
+[dependencies]
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni.workspace = true
+ndk-context = "0.1"
+tracing.workspace = true

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:14.408173
-+ Revised: 	2026/12/24 12:22:14.408173
++ Revised: 	2026/12/24 14:19:15.526547
 -->
 
 # Development guide
@@ -44,13 +44,19 @@ SELKAR_API_URL=http://127.0.0.1:8768 dx build --platform android --target x86_64
 ## Test
 
 `bash packaging/ci.sh` runs every check but Android's: ruff, format and Clippy, the tests with a line-coverage gate,
-`cargo audit`, and the home screen in a real browser. Run it before every push to `main`. GitHub runs it for pull
+`cargo audit`, and the whole app in a real browser. Run it before every push to `main`. GitHub runs it for pull
 requests, or by hand with `gh workflow run ci.yml --ref <branch>`.
 
-- `tests/web/home.py` checks both languages, light and dark, at phone and desktop size. `--server URL` uses a real
-  backend instead of a stand-in, and `--shots DIR` keeps the pictures.
-- `python tests/android/home.py emulator-5554` does the same on an emulator with the build above, in both themes. It
-  refuses a real phone, and removes the app at the end.
+- The line gate covers `model`, `platform/backend` and `platform/locale`. The screens and the system's stores can't be
+  measured in unit tests; the two walks below go through them, and `.cargo/config.toml` says why.
+- `contract/` holds copies of the backend's exact answers, which the tests of `platform/backend` use. Copy them again when
+  they change there.
+- `tests/web/walk.py` walks from no server to a priority account, in both languages, light and dark, at phone and
+  desktop size. `--shots DIR` keeps the pictures. A stand-in answers it (`tests/web/stand_in.py`); `--server URL` uses a
+  real backend, which needs an account `admin@example.org` with the test's password, made an admin with
+  `selkar-backend grant-admin admin@example.org`.
+- `python tests/android/walk.py emulator-5554` signs in on an emulator with the build above, in both themes, and checks
+  that the sign-in outlives the app and is kept encrypted. It refuses a real phone, and removes the app at the end.
 
 ## Layout
 
@@ -58,13 +64,19 @@ requests, or by hand with `gh workflow run ci.yml --ref <branch>`.
 selkar-frontend/
 ├── crates/
 │   ├── app/selkar              starts the app on each platform; Dioxus.toml
+│   ├── model/accounts          accounts, shops, and what can go wrong
 │   ├── model/connection        whether the server can be reached
 │   ├── model/i18n              every text, in every language
-│   ├── platform/backend        the server over HTTP
+│   ├── platform/android        the bridge to the Android activity
+│   ├── platform/backend        the server over HTTP, and the sign-in
+│   ├── platform/credentials    the sign-in token in the system's store
 │   ├── platform/locale         the language the device asks for
 │   ├── ui/shared               the theme and the controls
-│   ├── ui/home                 the home screen
+│   ├── ui/home                 the first screen, until the server answers
+│   ├── ui/account              signing in and up, your account, your shop
+│   ├── ui/admin                approving shops, setting account types
 │   └── ui/workspace            the shell that places the screens
+├── contract/                   copies of the backend's answers, for the tests
 ├── vendor/dioxus-desktop       a patched copy (PATCHED.md says why)
 ├── packaging/                  ci.sh, and Android's manifest, activity and linker
 ├── tests/                      the app on the web and on Android

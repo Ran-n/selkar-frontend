@@ -1,13 +1,16 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:06.875337
-+ Revised: 	2026/12/24 12:22:06.875337
++ Revised: 	2026/12/24 14:19:14.767135
 */
 
 //! Every text the app shows, in every language. A language is one [`Strings`], so a missing text
 //! doesn't compile.
 
 mod locales;
+mod strings;
+
+pub use strings::Strings;
 
 /// A language the app speaks.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -49,25 +52,12 @@ impl Lang {
     }
 }
 
-/// One language's texts.
-#[derive(Debug, PartialEq, Eq)]
-pub struct Strings {
-    /// What the app is for, under its name.
-    pub tagline: &'static str,
-    /// While the server hasn't answered.
-    pub checking: &'static str,
-    /// The server works.
-    pub connected: &'static str,
-    /// The server doesn't answer.
-    pub unreachable: &'static str,
-    /// What to do when it doesn't.
-    pub unreachable_hint: &'static str,
-    /// The button that asks again.
-    pub retry: &'static str,
-}
-
 #[cfg(test)]
 mod tests {
+    use std::collections::HashSet;
+
+    use selkar_accounts::{Failure, Refusal};
+
     use super::*;
 
     #[test]
@@ -81,5 +71,34 @@ mod tests {
     #[test]
     fn unit_languages_have_their_own_texts() {
         assert_ne!(Lang::English.strings(), Lang::Galician.strings());
+    }
+
+    #[test]
+    fn unit_every_failure_has_its_own_text() {
+        use Refusal::*;
+        let refusals = [
+            WrongCredentials,
+            TooManyAttempts,
+            EmailTaken,
+            InvalidEmail,
+            InvalidDisplayName,
+            InvalidPassword,
+            NameTaken,
+            InvalidName,
+            InvalidDescription,
+            InvalidNote,
+            Changed,
+            Other,
+        ];
+        let failures = refusals.map(Failure::Refused).into_iter();
+        let failures: Vec<_> = failures.chain([Failure::SignedOut, Failure::Unreachable]).collect();
+        for lang in Lang::ALL {
+            let texts: HashSet<_> = failures
+                .iter()
+                .map(|failure| lang.strings().failure(*failure))
+                .collect();
+            assert_eq!(texts.len(), failures.len(), "{lang:?} says two of them the same way");
+            assert!(!texts.contains(""));
+        }
     }
 }

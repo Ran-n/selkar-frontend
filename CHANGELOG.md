@@ -15,5 +15,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Added signing up, in and out, on this device or everywhere. The sign-in is kept where each system protects it.
+- Added opening a shop, which an admin approves, and editing it in place.
+- Added an admin screen to approve shops and give accounts priority.
 - Added the project skeleton and the health check: a home screen in Galician and English, light and dark, that says whether the
   server can be reached.

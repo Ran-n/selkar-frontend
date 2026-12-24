@@ -19,6 +19,11 @@ authors = ["Ran# <ran.hash@proton.me>"]
 publish = false
 
 [workspace.dependencies]
+selkar-accounts = { path = "crates/model/accounts" }
+selkar-android = { path = "crates/platform/android" }
+selkar-credentials = { path = "crates/platform/credentials" }
+selkar-ui-account = { path = "crates/ui/account" }
+selkar-ui-admin = { path = "crates/ui/admin" }
 selkar-i18n = { path = "crates/model/i18n" }
 selkar-connection = { path = "crates/model/connection" }
 selkar-backend-client = { path = "crates/platform/backend" }
@@ -28,9 +33,12 @@ selkar-ui-home = { path = "crates/ui/home" }
 selkar-ui-workspace = { path = "crates/ui/workspace" }
 dioxus = { version = "=0.7.10" }
 dioxus-ssr = { version = "=0.7.10" }
+jni = "0.21"
+keyring = "4.2"
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+thiserror = "2"
 sys-locale = { version = "0.3", features = ["js"] }
 tokio = { version = "1.54", default-features = false, features = ["macros", "rt"] }
 tracing = "0.1"

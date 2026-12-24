@@ -1,11 +1,11 @@
-/*
-+ Authors: 	Ran# <ran.hash@proton.me>
-+ Created: 	2026/12/24 12:22:13.118320
-+ Revised: 	2026/12/24 12:22:13.118320
-*/
+//! The look, the controls and the state every screen uses. Colours are roles in `assets/theme.css`, each with a light and
+//! a dark value that follows the device.
 
-//! The look and the controls every screen uses. Colours are roles in `assets/theme.css`, each with a
-//! light and a dark value that follows the device.
+mod controls;
+mod session;
+
+pub use controls::{Area, Button, Field, FieldKind, Problem, Weight};
+pub use session::{SignedIn, use_account, use_failure, use_signed_in};
 
 use dioxus::prelude::*;
 use selkar_i18n::{Lang, Strings};
@@ -17,12 +17,4 @@ pub const THEME: &str = include_str!("../assets/theme.css");
 #[must_use]
 pub fn use_strings() -> &'static Strings {
     use_context::<Signal<Lang>>().read().strings()
-}
-
-/// The screen's one main button.
-#[component]
-pub fn PrimaryButton(label: &'static str, disabled: bool, onclick: EventHandler<()>) -> Element {
-    rsx! {
-        button { class: "primary", r#type: "button", disabled, onclick: move |_| onclick.call(()), {label} }
-    }
 }

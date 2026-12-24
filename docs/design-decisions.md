@@ -31,3 +31,18 @@ of reach of scripts, and no cross-origin rules are needed.
 
 `crates/ui/shared/assets/theme.css` names each colour by its job and gives it a light and a dark value that follows the
 device. The browser test checks that every text has a contrast of at least 4.5:1 in both.
+
+## Where the sign-in is kept
+
+| Platform | Where | Why |
+| --- | --- | --- |
+| Windows, macOS, Linux | The system's credential store (`keyring`) | Other people on the computer can't read it |
+| Android | Encrypted with a key of the Android Keystore | The key never leaves the phone, and backups are off |
+| Web | A cookie the server sets | Scripts can't read it |
+
+It is never in a plain file. When a store fails, the app logs it and goes on; the person signs in again next time.
+
+## Errors are the app's own words
+
+The server answers with a code, and the app says it in the person's language, with what to do next. The browser's own
+form checks are off, because they speak the browser's language.

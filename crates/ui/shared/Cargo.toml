@@ -18,5 +18,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+selkar-accounts.workspace = true
+selkar-backend-client.workspace = true
 selkar-i18n.workspace = true
 dioxus.workspace = true

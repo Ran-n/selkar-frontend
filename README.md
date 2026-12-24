@@ -12,8 +12,8 @@ Selkar is where shops publish preorders and you sign up for them, then follow ea
 Android and desktop computers, in Galician and English.
 
 > [!NOTE]
-> At its very start: so far the app only opens and says whether it can reach the server. There is nothing to download
-> yet. The server is in [selkar-backend](https://github.com/Ran-n/selkar-backend).
+> At its very start: so far you can make an account and open a shop, which an admin approves. Preorders come next, and
+> there is nothing to download yet. The server is in [selkar-backend](https://github.com/Ran-n/selkar-backend).
 
 ## Run from source
 
