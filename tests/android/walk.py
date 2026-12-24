@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/24 12:22:22.794160
-Revised: 2026/12/24 18:12:33.192375
+Revised: 2026/12/25 00:14:26.248234
 
 The real Android app on an emulator, light and dark: no server, signing in, and staying signed in when it is closed.
 
@@ -34,6 +34,7 @@ import trade  # noqa: E402 in tests/web, found through the path above
 import walker  # noqa: E402
 from people import Person  # noqa: E402
 from stand_in import COOKIE, StandIn  # noqa: E402
+from unlocking import unlock  # noqa: E402
 
 APK = ROOT / "target/dx/selkar/debug/android/app/app/build/outputs/apk/debug/app-debug.apk"
 PACKAGE = "com.breren.selkar"
@@ -42,8 +43,6 @@ PORT = 8768
 DEVTOOLS = 9333
 ADB_TIMEOUT = 120  # seconds; installing is the slowest
 NOTIFY = "android.permission.POST_NOTIFICATIONS"
-PIN = "1111"
-UNLOCK_TRIES = 4  # under the five wrong ones that make the phone wait
 EMAIL = "someone@example.org"
 ADMIN = "admin@example.org"
 PASSPHRASE = "correct-horse-battery"
@@ -98,17 +97,6 @@ class Phone:
 
     def shell(self, command: str) -> str:
         return self.adb("shell", command).decode(errors="replace")
-
-    def unlock(self) -> None:
-        """After a boot no app starts until the PIN is entered."""
-        for _ in range(UNLOCK_TRIES):
-            self.shell("input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard")
-            if "RUNNING_UNLOCKED" in self.shell("dumpsys user"):
-                return
-            time.sleep(3)  # right after a boot the lock screen takes a while to listen
-            self.shell(f"input text {PIN}; input keyevent KEYCODE_ENTER")
-            time.sleep(5)
-        raise SystemExit(f"{self.name} stays locked")
 
     def place_of(self, text: str) -> tuple[int, int] | None:
         """The middle of `text` on the screen, once it is there."""
@@ -341,7 +329,7 @@ def main() -> None:
     Api.stand_in.sign_up({"email": ADMIN, "display_name": "Admin", "password": walker.PASSWORD})
     phone.adb("root")  # to hand over a push
     phone.adb("wait-for-device")
-    phone.unlock()
+    unlock(phone.shell)
     night = phone.shell("cmd uimode night").rpartition(":")[2].strip()
     try:
         phone.adb("install", "-r", str(APK))

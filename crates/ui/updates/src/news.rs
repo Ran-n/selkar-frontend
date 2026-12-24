@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:22:44.907764
-+ Revised: 	2026/12/24 17:23:38.338091
++ Revised: 	2026/12/25 00:14:26.178010
 */
 
 //! The message under every screen: a new version, its download, and what came of it.
@@ -42,11 +42,6 @@ fn Offered() -> Element {
     else {
         return rsx! {};
     };
-    let label = if cfg!(target_os = "android") {
-        words.update_phone
-    } else {
-        words.update
-    };
     let name = version.to_string();
     let hide = move |()| {
         let mut hidden = updates.hidden;
@@ -55,13 +50,26 @@ fn Offered() -> Element {
     rsx! {
         aside { class: "news", role: "status",
             p { {fill(words.available, &[&name])} }
-            Button { label, weight: Weight::Primary, onclick: move |()| updates.update() }
+            UpdateButton {}
             div { class: "actions",
                 Button { label: words.skip, weight: Weight::Plain, onclick: move |()| updates.skip() }
                 Button { label: words.hide, weight: Weight::Link, onclick: hide }
             }
         }
     }
+}
+
+/// Starts the update on offer.
+#[component]
+fn UpdateButton() -> Element {
+    let updates = Updates::get();
+    let words = &use_strings().updates;
+    let label = if cfg!(target_os = "android") {
+        words.update_phone
+    } else {
+        words.update
+    };
+    rsx! { Button { label, weight: Weight::Primary, onclick: move |()| updates.update() } }
 }
 
 #[component]
@@ -96,6 +104,7 @@ fn Told() -> Element {
     let Some(note) = updates.note.read().clone() else {
         return rsx! {};
     };
+    let asks_again = note == Note::Allow;
     let (text, page) = match note {
         Note::Updated => (fill(words.updated, &[&updates.version().to_string()]), None),
         Note::Handed => (words.handed.to_owned(), None),
@@ -112,6 +121,9 @@ fn Told() -> Element {
     rsx! {
         aside { class: "news", role: "status",
             p { {text} }
+            if asks_again {
+                UpdateButton {}
+            }
             div { class: "actions",
                 if let Some(page) = page {
                     Button { label: words.page, weight: Weight::Plain, onclick: move |()| open_page(&page) }

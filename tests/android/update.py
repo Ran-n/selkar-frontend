@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 18:46:22.190250
-Revised: 2026/12/24 17:23:41.152317
+Revised: 2026/12/25 00:14:26.213691
 
 Update the real Android app to a newer version on an emulator, as a person would, from a release served here.
 
@@ -30,6 +30,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path += [str(ROOT / "packaging"), str(ROOT / "tests")]
 from forge import NEWER, Forge, new_key
 from release_files import version
+from unlocking import unlock
 
 APP = ROOT / "crates" / "app" / "selkar"
 APK = ROOT / "target/dx/selkar/debug/android/app/app/build/outputs/apk/debug/app-debug.apk"
@@ -143,7 +144,6 @@ def walk(phone: Phone) -> None:
     phone.adb("shell", "input", "keyevent", "BACK")
     phone.reads("Allow Selkar to install apps, then press Update again.")
     phone.picture("allow")
-    phone.press("Hide")
     phone.press("Update")
     phone.wait_for(".*update this app.*|.*Update this app.*|.*update to this.*")
     phone.picture("confirm")
@@ -177,6 +177,7 @@ def newer_release() -> Forge:
 def main() -> None:
     """Build, install the version as it is, and update it."""
     phone, forge = Phone(sys.argv[1]), newer_release()
+    unlock(lambda command: phone.adb("shell", command))
     phone.adb("uninstall", PACKAGE)
     if "Success" not in (told := phone.adb("install", str(SCRATCH / f"{version()}.apk"))):
         raise SystemExit(told)

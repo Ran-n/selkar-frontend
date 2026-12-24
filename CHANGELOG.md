@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:01.176251
-+ Revised: 	2026/12/24 20:52:49.297744
++ Revised: 	2026/12/25 00:14:52.921037
 -->
 
 # Changelog
@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Added settings for each device: the language (the system's, Galician or English) and a light or dark look.
 - Added an updater for Windows and Android, which checks GitHub and GitLab once a day and installs only files signed by Selkar.
+  On Android it opens the permission it needs first, and then offers the update again.
 - Added an About section with the version, the author, the licences and where to report a problem.
 - Added the app's icon.
 - Added a Windows installer, for everyone on the computer or for one person, and a portable program, Android packages, and a web release that opens without a connection.
