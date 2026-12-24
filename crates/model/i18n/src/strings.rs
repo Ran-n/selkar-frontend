@@ -1,14 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:33.071484
-+ Revised: 	2026/12/24 16:05:13.585538
++ Revised: 	2026/12/24 17:23:26.277072
 */
 
 //! The texts one language has, and the words for what went wrong.
 
 use selkar_accounts::{Failure, Refusal};
 
-use crate::{NoticeStrings, PreorderStrings, SellingStrings};
+use crate::{NoticeStrings, PreorderStrings, SellingStrings, SettingsStrings, UpdateStrings};
 
 /// One language's texts.
 #[derive(Debug, PartialEq, Eq)]
@@ -149,6 +149,10 @@ pub struct Strings {
     pub undecided: &'static str,
     /// A shop that can't publish.
     pub vendor_not_approved: &'static str,
+    /// About this device and the app.
+    pub settings: SettingsStrings,
+    /// About new versions.
+    pub updates: UpdateStrings,
     /// About notifications.
     pub notices: NoticeStrings,
     /// About preorders and sign-ups.

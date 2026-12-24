@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:37.517085
-+ Revised: 	2026/12/24 15:15:37.517085
++ Revised: 	2026/12/24 17:23:26.691872
 */
 
 //! One of your preorders: its terms, its next step, sharing out its units, and who signed up.
@@ -10,7 +10,9 @@ use dioxus::prelude::*;
 use selkar_backend_client::Backend;
 use selkar_i18n::fill;
 use selkar_preorders::{Preorder, PreorderStatus, Reservation, ReservationStatus};
-use selkar_ui_shared::{Button, Facts, History, StatusChip, Trouble, Weight, use_failure, use_loaded, use_strings};
+use selkar_ui_shared::{
+    Back, Button, Facts, History, StatusChip, Trouble, Weight, use_failure, use_loaded, use_strings,
+};
 
 use crate::allocation::Allocation;
 use crate::buyers::Buyers;
@@ -50,7 +52,7 @@ pub(crate) fn OwnPreorder(id: i64, onback: EventHandler<()>) -> Element {
     rsx! {
         main { class: "page",
             div { class: "actions way",
-                Button { label: texts.preorders.back, weight: Weight::Link, onclick: onback }
+                Back { onback }
                 Button { label: texts.preorders.refresh, weight: Weight::Link, onclick: move |()| reload.call(()) }
             }
             Trouble { failure, onretry: reload }

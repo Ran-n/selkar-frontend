@@ -1,0 +1,25 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/24 12:22:10.842325
+#+ Revised: 	2026/12/24 17:23:37.201835
+# ------------------------------------------------------------------------------
+
+[package]
+name = "selkar-ui-settings"
+description = "What is chosen for this device, the updates, and who made the app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+selkar-device.workspace = true
+selkar-i18n.workspace = true
+selkar-ui-shared.workspace = true
+selkar-ui-updates.workspace = true
+dioxus.workspace = true

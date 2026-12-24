@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/24 15:15:35.998022
-Revised: 2026/12/24 15:15:35.998022
+Revised: 2026/12/24 20:54:22.431567
 
 The app in a real browser, from no server to units collected, light and dark, in Galician and English.
 
@@ -24,8 +24,15 @@ from walker import PASSWORD, TEXTS, Walk
 
 ADMIN = "admin@example.org"
 AT_ONCE = 4
+SCALE = 1
+SHOP = "A Tenda {}"
 SIZES = {"phone": (390, 844), "desktop": (1280, 800)}
 _log = logging.getLogger("tests.web.walk")
+
+
+def add_admin() -> None:
+    """The admin, in this process's stand-in for the server."""
+    Site.stand_in.sign_up({"email": ADMIN, "display_name": "Admin", "password": PASSWORD})
 
 
 def arrive(walk: Walk, url: str) -> None:
@@ -59,6 +66,28 @@ def sign_up(walk: Walk, email: str) -> None:
     walk.see("open")
     assert walk.page.evaluate("document.cookie") == "", "a script can read the session"
     walk.look("4-account")
+
+
+def settings(walk: Walk) -> None:
+    """The other look and the other language hold after a new start, and the system's come back."""
+    page, (locale, scheme, _) = walk.page, walk.case
+    other_look = "light" if scheme == "dark" else "dark"
+    other = "en-GB" if locale == "gl-ES" else "gl-ES"
+    walk.press("account_tab")
+    walk.look("4b-settings")
+    walk.press(other_look)
+    page.get_by_role("button", name="English" if other == "en-GB" else "Galego", exact=True).click()
+    page.reload()
+    changed = Walk(page, (other, other_look, walk.case[2]), walk.shots)
+    changed.see("look")
+    changed.look("4c-settings-changed")
+    with page.expect_download() as download:
+        changed.press("third_party")
+    assert "MIT License" in Path(download.value.path()).read_text(encoding="utf-8")
+    for number in range(2):  # the language, then the look
+        page.get_by_role("group").nth(number).get_by_role("button").first.click()
+    walk.see("look")
+    walk.press("shop_tab")
 
 
 def apply(walk: Walk, shop: str) -> None:
@@ -97,13 +126,17 @@ def walk_through(browser: Browser, url: str, case: tuple[str, str, str, int], sh
     """The whole way, as one person after another."""
     locale, scheme, size, number = case
     width, height = SIZES[size]
-    context = browser.new_context(locale=locale, color_scheme=scheme, viewport={"width": width, "height": height})
+    context = browser.new_context(
+        locale=locale, color_scheme=scheme, viewport={"width": width, "height": height}, device_scale_factor=SCALE
+    )
+    context.set_default_navigation_timeout(120_000)  # a debug build is large, and a busy computer slow
     walk = Walk(context.new_page(), (locale, scheme, size), shots)
     problems: list[str] = []
     walk.page.on("pageerror", lambda error: problems.append(str(error)))
-    email, shop = f"buyer{number}@example.org", f"A Tenda {number}"
+    email, shop = f"buyer{number}@example.org", SHOP.format(number)
     arrive(walk, url)
     sign_up(walk, email)
+    settings(walk)
     apply(walk, shop)
     decide(walk, shop, "reject")
     walk.page.reload()
@@ -133,7 +166,7 @@ def walk_through(browser: Browser, url: str, case: tuple[str, str, str, int], sh
 def alone(args: argparse.Namespace, case: tuple[str, str, str, int]) -> None:
     """One case with its own browser and site, so that several can run at once."""
     if not args.server:
-        Site.stand_in.sign_up({"email": ADMIN, "display_name": "Admin", "password": PASSWORD})
+        add_admin()
     with serve(args.public, args.server) as url, sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         walk_through(browser, url, case, args.shots)

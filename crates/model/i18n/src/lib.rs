@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:06.875337
-+ Revised: 	2026/12/24 16:05:13.284720
++ Revised: 	2026/12/24 17:23:26.016796
 */
 
 //! Every text the app shows, in every language. A language is one [`Strings`], so a missing text
@@ -10,12 +10,16 @@
 mod locales;
 mod notice_strings;
 mod preorder_strings;
+mod settings_strings;
 mod strings;
+mod update_strings;
 mod values;
 
 pub use notice_strings::{KindStrings, NoticeStrings};
 pub use preorder_strings::{PreorderStrings, SellingStrings};
+pub use settings_strings::SettingsStrings;
 pub use strings::Strings;
+pub use update_strings::UpdateStrings;
 pub use values::fill;
 
 /// A language the app speaks.
@@ -45,6 +49,15 @@ impl Lang {
         match self {
             Self::English => "en",
             Self::Galician => "gl",
+        }
+    }
+
+    /// Its name, in itself.
+    #[must_use]
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::English => "English",
+            Self::Galician => "Galego",
         }
     }
 

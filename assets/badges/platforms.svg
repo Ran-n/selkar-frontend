@@ -1,0 +1,7 @@
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/24 17:23:29.047511
++ Revised: 	2026/12/24 17:23:29.047511
+-->
+
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="20" role="img" aria-label="runs on: Android | Windows | web"><title>runs on: Android | Windows | web</title><g shape-rendering="crispEdges"><rect width="51" height="20" fill="#555"/><rect x="51" width="149" height="20" fill="#007ec6"/></g><g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="110"><text x="265" y="140" textLength="410" transform="scale(.1)">runs on</text><text x="1245" y="140" textLength="1390" transform="scale(.1)">Android | Windows | web</text></g></svg>

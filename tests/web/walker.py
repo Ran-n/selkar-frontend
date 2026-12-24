@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/24 15:15:40.565782
-Revised: 2026/12/24 16:05:15.979698
+Revised: 2026/12/24 18:12:33.316657
 
 Someone walking through the app in one language, theme and size.
 """
@@ -38,6 +38,8 @@ TEXTS = {
         "has_arrived": "{} has arrived at the shop", "read_all": "Mark all as read",
         "outside": "On your phone and computer", "arrive_switch": "Your units arrive",
         "too_late": "Sign-ups are closed.", "says": "The shop says: Non chega",
+        "settings": "Settings", "look": "Look", "light": "Light", "dark": "Dark",
+        "third_party": "Third-party licences",
     },
     "gl-ES": {
         "unreachable": "Non se pode conectar co servidor", "retry": "Tentar de novo", "email": "Correo electrónico",
@@ -65,6 +67,8 @@ TEXTS = {
         "outside": "No móbil e no ordenador", "arrive_switch": "Chegan as túas unidades",
         "declined": "Renunciada", "back": "Volver", "too_late": "As reservas están pechadas.",
         "says": "A tenda di: Non chega",
+        "settings": "Axustes", "look": "Aspecto", "light": "Claro", "dark": "Escuro",
+        "third_party": "Licenzas de terceiros",
     },
 }  # fmt: skip
 

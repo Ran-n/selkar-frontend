@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:33.750041
-+ Revised: 	2026/12/24 15:15:33.750041
++ Revised: 	2026/12/24 17:23:26.447797
 */
 
 //! Your account: who you are, and signing out.
@@ -11,9 +11,9 @@ use selkar_accounts::AccountKind;
 use selkar_backend_client::Backend;
 use selkar_ui_shared::{Button, Problem, SignedIn, Weight, use_account, use_failure, use_signed_in, use_strings};
 
-/// The account screen.
+/// The account screen, with `children` under it.
 #[component]
-pub fn AccountScreen() -> Element {
+pub fn AccountScreen(children: Element) -> Element {
     let texts = use_strings();
     let Some(account) = use_account() else { return rsx! {} };
     rsx! {
@@ -27,6 +27,7 @@ pub fn AccountScreen() -> Element {
                 }
             }
             SignOut {}
+            {children}
         }
     }
 }

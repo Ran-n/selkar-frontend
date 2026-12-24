@@ -1,0 +1,24 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/23 18:22:12.823400
+#+ Revised: 	2026/12/24 17:23:31.402955
+# ------------------------------------------------------------------------------
+
+# A small HTTPS client for the updater
+[package]
+name = "selkar-network"
+description = "A small HTTPS client: named failures, size caps, streaming"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+thiserror.workspace = true
+tracing.workspace = true
+ureq = "3"
+
+[lints]
+workspace = true

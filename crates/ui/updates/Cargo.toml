@@ -1,0 +1,37 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/23 18:22:42.045964
+#+ Revised: 	2026/12/24 17:23:37.929656
+# ------------------------------------------------------------------------------
+
+# The in-app updater's screens: the check, the message with the new version, and its part of the settings
+[package]
+name = "selkar-ui-updates"
+description = "The in-app updater's screens: the check, the message with the new version, and its part of the settings"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+selkar-ui-shared.workspace = true
+dioxus.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+futures-channel = "0.3"
+futures-util = { version = "0.3", default-features = false }
+jiff.workspace = true
+selkar-i18n.workspace = true
+selkar-network.workspace = true
+selkar-paths.workspace = true
+selkar-updater.workspace = true
+semver.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+
+
+[lints]
+workspace = true

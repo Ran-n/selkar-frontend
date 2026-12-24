@@ -1,0 +1,30 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/24 17:08:49.918357
+#+ Revised: 	2026/12/24 17:23:31.003576
+# ------------------------------------------------------------------------------
+
+[package]
+name = "selkar-device"
+description = "What is chosen for this device, whoever is signed in: the language and the look"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+selkar-i18n.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+selkar-paths.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+web-sys = { workspace = true, features = ["Storage"] }

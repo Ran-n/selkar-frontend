@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/24 15:15:35.641522
-Revised: 2026/12/24 15:15:35.641522
+Revised: 2026/12/24 17:23:28.072809
 
 The built page and /api on one origin, as in production: /api goes to a real server or to the stand-in.
 """
@@ -35,7 +35,8 @@ class Site(http.server.SimpleHTTPRequestHandler):
     def do_GET(self) -> None:
         if self.path.startswith("/api/"):
             self.api()
-        elif self.path == "/favicon.ico":  # the browser asks by itself, and may be gone before the answer
+        elif self.path == "/favicon.ico" and not Path(self.translate_path(self.path)).is_file():
+            # the browser asks by itself, and may be gone before the answer
             self.close_connection = True
         else:
             super().do_GET()

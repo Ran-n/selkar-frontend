@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/24 12:22:12.242644
-#+ Revised: 	2026/12/24 15:15:34.091282
+#+ Revised: 	2026/12/24 17:23:26.771318
 # ------------------------------------------------------------------------------
 
 [package]
@@ -18,6 +18,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+selkar-device.workspace = true
 selkar-locale.workspace = true
 selkar-preorders.workspace = true
 jiff.workspace = true
@@ -27,3 +28,7 @@ selkar-accounts.workspace = true
 selkar-backend-client.workspace = true
 selkar-i18n.workspace = true
 dioxus.workspace = true
+
+[target.'cfg(not(any(target_arch = "wasm32", target_os = "android")))'.dependencies]
+selkar-desktop.workspace = true
+selkar-paths.workspace = true

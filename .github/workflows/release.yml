@@ -1,0 +1,65 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/23 17:48:29.405682
+#+ Revised: 	2026/12/24 17:23:28.437422
+# ------------------------------------------------------------------------------
+
+# A tag vX.Y.Z builds, tries and drafts the release "Selkar X.Y.Z" with the Windows files and the web one, their .b3
+# checksums and a build attestation, and that version's CHANGELOG section as its text. The keys never come here: the
+# maintainer builds the Android packages and signs every file before it goes public (docs/development.md, "Releases").
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:  # a rehearsal: everything but the draft
+
+permissions: {}  # each job names what it needs
+
+jobs:
+  build:
+    # The checks passed on the maintainer's PC: its pre-push hook refuses a tag they didn't pass.
+    runs-on: windows-latest
+    permissions:
+      contents: write      # the draft release and its files
+      id-token: write      # the build attestation
+      attestations: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          version: "0.10.9"  # pinned: an unpinned uv asks the GitHub API, rate-limited on shared runners
+          python-version: "3.14"
+          enable-cache: false  # no Python lock file here to key a cache on
+      - name: the tag names the workspace's version, and CHANGELOG.md has its section
+        if: github.ref_type == 'tag'
+        run: uv run --no-project python packaging/release_notes.py "$GITHUB_REF_NAME" notes.md
+      - run: rustup show active-toolchain || rustup toolchain install  # rust-toolchain.toml
+      - run: cargo install dioxus-cli --version 0.7.10 --locked  # the dioxus crate's version
+      - run: cargo install b3sum --version 1.8.7 --locked
+      - run: choco install innosetup --version 6.7.1 --no-progress -y
+      - run: uv run --no-project --with blake3 python packaging/windows/build.py
+      - run: uv run --no-project python packaging/windows/test_installer.py
+      - run: uv run --no-project --with blake3 --with pillow python packaging/web/build.py
+      - run: uv run --no-project --with playwright playwright install --only-shell chromium
+      - run: uv run --no-project --with playwright python tests/web/release.py
+      - name: the checksums hold and the files are all there
+        run: |
+          cd dist
+          b3sum --check *.b3
+          [ "$(ls | wc -l)" -eq 6 ] || { ls; echo "::error::expected 6 files"; exit 1; }
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8  # v4
+        with:
+          subject-path: |
+            dist/*.exe
+            dist/*.zip
+      - name: draft the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --draft --verify-tag --title "Selkar ${GITHUB_REF_NAME#v}" --notes-file notes.md

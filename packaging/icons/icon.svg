@@ -1,0 +1,19 @@
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/24 17:08:55.745746
++ Revised: 	2026/12/24 17:23:39.372931
+-->
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- "what's yours is on the wagon": a cart of the castros, loaded, on its way to the right -->
+  <g stroke="#e0a070" stroke-width="22">
+    <rect x="150" y="104" width="92" height="92" rx="12" fill="#e0a070" fill-opacity=".22"/>
+    <rect x="254" y="138" width="78" height="58" rx="12" fill="#e0a070" fill-opacity=".22"/>
+  </g>
+  <path stroke="#f1ece1" stroke-width="26" d="M96 142 L120 222 H360 L384 168 M360 222 L456 254"/>
+  <g stroke="#f1ece1">
+    <circle cx="232" cy="316" r="102" stroke-width="26" fill="#191713"/>
+    <path stroke-width="16" d="M232 214 V418 M130 316 H334 M160 244 L304 388 M304 244 L160 388"/>
+  </g>
+  <circle cx="232" cy="316" r="24" fill="#e0a070"/>
+</svg>

@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:32.868414
-+ Revised: 	2026/12/24 16:05:13.387540
++ Revised: 	2026/12/24 18:12:30.979233
 */
 
 //! English.
 
-use crate::{KindStrings, NoticeStrings, PreorderStrings, SellingStrings, Strings};
+use crate::{KindStrings, NoticeStrings, PreorderStrings, SellingStrings, SettingsStrings, Strings, UpdateStrings};
 
 pub(crate) static ENGLISH: Strings = Strings {
     tagline: "Sign up for preorders and follow them until they arrive.",
@@ -77,6 +77,68 @@ pub(crate) static ENGLISH: Strings = Strings {
     over_stock_refused: "There aren't that many units left.",
     undecided: "Decide about every sign-up first.",
     vendor_not_approved: "Your shop must be approved to do this.",
+    settings: SettingsStrings {
+        settings: "Settings",
+        language: "Language",
+        as_system: "System",
+        look: "Look",
+        light: "Light",
+        dark: "Dark",
+        about: "About Selkar",
+        version: "Version {0}",
+        from_source: "built from source",
+        made_by: "Made by {0} · published by Breren",
+        licence: "PayBack License (PBL) v{0}",
+        source_code: "Source code",
+        releases: "Releases",
+        changelog: "What changed",
+        report: "Report a problem",
+        third_party: "Third-party licences",
+        saved: "Saved: {0}",
+        not_saved: "The file couldn’t be saved.",
+    },
+    updates: UpdateStrings {
+        title: "Updates",
+        source: "This copy was built from source. Update it with git pull and a new build.",
+        never: "Not checked yet.",
+        checking: "Checking…",
+        latest: "Selkar is up to date (last check: {0}).",
+        available: "Selkar {0} is available.",
+        no_build: "Selkar {0} is out, but has no build for this system yet.",
+        skipped: "Selkar {0} is available; you chose to skip it.",
+        failed: "Couldn’t check for updates: {0}.",
+        automatic: "Check every day",
+        check: "Check now",
+        unskip: "Stop skipping {0}",
+        update: "Update and restart",
+        update_phone: "Update",
+        skip: "Skip this version",
+        hide: "Hide",
+        downloading: "Downloading Selkar {0}… {1}",
+        installing: "Installing Selkar {0}…",
+        cancel: "Cancel",
+        waits: "Selkar {0} is ready. It starts when you close Selkar.",
+        restart: "Restart now",
+        handed: "Android asks you to confirm the update.",
+        allow: "Allow Selkar to install apps, then press Update again.",
+        updated: "Updated to Selkar {0}.",
+        bad_sum: "The download of Selkar {0} didn’t match its checksum, so it wasn’t installed.",
+        bad_sign: "The download of Selkar {0} isn’t signed with Selkar’s release key, so it wasn’t installed.",
+        no_download: "Selkar {0} couldn’t be downloaded: {1}.",
+        no_place: "Selkar {0} couldn’t be installed, so nothing changed. Get it from the release page instead.",
+        stopped: "The installer of Selkar {0} stopped before it finished. Its log: {1}",
+        no_web_view: "Selkar needs Microsoft Edge WebView2, and this computer doesn’t have it. Press OK to get it from Microsoft (choose the Evergreen Bootstrapper), then open Selkar again.",
+        page: "Release page",
+        reasons: [
+            "it took too long",
+            "the server couldn’t be found",
+            "the connection failed",
+            "the answer made no sense",
+            "the connection isn’t secure",
+            "the server answered {0}",
+            "the file couldn’t be saved",
+        ],
+    },
     notices: NoticeStrings {
         notices: "Notifications",
         unread: "Notifications, {0} unread",

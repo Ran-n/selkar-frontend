@@ -1,3 +1,9 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/24 17:08:46.569059
++ Revised: 	2026/12/24 17:23:26.523048
+*/
+
 //! The first screen without a sign-in: sign in, or make an account.
 
 use dioxus::prelude::*;
@@ -31,9 +37,9 @@ impl Written {
     }
 }
 
-/// Signing in, or making an account.
+/// Signing in, or making an account, with `children` under it.
 #[component]
-pub fn Welcome() -> Element {
+pub fn Welcome(children: Element) -> Element {
     let texts = use_strings();
     let backend = use_context::<Backend>();
     let mut signed_in = use_signed_in();
@@ -91,6 +97,7 @@ pub fn Welcome() -> Element {
                 Button { label: title, weight: Weight::Primary, disabled: busy() }
                 Button { label: other, weight: Weight::Link, onclick: move |()| change(other_way) }
             }
+            {children}
         }
     }
 }

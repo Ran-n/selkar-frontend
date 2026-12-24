@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/24 12:22:22.794160
-Revised: 2026/12/24 16:57:33.033818
+Revised: 2026/12/24 18:12:33.192375
 
 The real Android app on an emulator, light and dark: no server, signing in, and staying signed in when it is closed.
 
@@ -290,6 +290,10 @@ def push(walk: Walk, number: int) -> None:
     pushes.notices.tell(pushes.account, "arrived", preorder)
     pushes.arrive(second)
     pushes.open(second)
+    phone.shell("input keyevent KEYCODE_BACK")
+    wait(lambda: phone.place_of("What has happened") is None, "Back leaves the preorder")
+    walk.see(second)
+    walk.look("back-in-the-list")
     pushes.arrive(first)
     pushes.send(second, account=0)
     walk.tap("Account")

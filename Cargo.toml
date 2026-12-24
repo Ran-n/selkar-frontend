@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/24 12:22:02.312020
-#+ Revised: 	2026/12/24 16:05:13.046347
+#+ Revised: 	2026/12/24 17:23:25.630289
 # ------------------------------------------------------------------------------
 
 # Selkar's app: one workspace, layers as crate groups (docs/design-decisions.md).
@@ -24,6 +24,14 @@ selkar-preorders = { path = "crates/model/preorders" }
 selkar-notifications = { path = "crates/model/notifications" }
 selkar-notices = { path = "crates/platform/notices" }
 selkar-ui-notices = { path = "crates/ui/notices" }
+selkar-desktop = { path = "crates/platform/desktop" }
+selkar-device = { path = "crates/platform/device" }
+selkar-network = { path = "crates/platform/network" }
+selkar-paths = { path = "crates/platform/paths" }
+selkar-updater = { path = "crates/platform/updater" }
+selkar-test-forge = { path = "crates/tools/test-forge" }
+selkar-ui-settings = { path = "crates/ui/settings" }
+selkar-ui-updates = { path = "crates/ui/updates" }
 selkar-android = { path = "crates/platform/android" }
 selkar-credentials = { path = "crates/platform/credentials" }
 selkar-ui-account = { path = "crates/ui/account" }
@@ -44,6 +52,7 @@ jiff = { version = "0.2", features = ["serde", "js", "tzdb-bundle-platform"] }
 jni = "0.21"
 keyring = "4.2"
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+semver = { version = "1", features = ["serde"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
@@ -74,6 +83,8 @@ allow_attributes_without_reason = "deny"
 
 # Dioxus 0.7 is held to window crates with security advisories; the copy uses newer ones (vendor/dioxus-desktop/PATCHED.md)
 [patch.crates-io]
+# its asset crate refuses 32-bit Android; the copy builds armeabi-v7a (vendor/manganis/PATCHED.md)
+manganis = { path = "vendor/manganis" }
 dioxus-desktop = { path = "vendor/dioxus-desktop" }
 
 [profile.release]

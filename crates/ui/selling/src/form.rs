@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:37.412063
-+ Revised: 	2026/12/24 15:15:37.412063
++ Revised: 	2026/12/24 18:12:31.920112
 */
 
 //! Writing a preorder: a new draft, or changing one in place. What is settled in its status is greyed out.
@@ -11,7 +11,7 @@ use jiff::Timestamp;
 use selkar_backend_client::Backend;
 use selkar_locale::device_zone;
 use selkar_preorders::{CURRENCIES, Form, Preorder, PreorderStatus, Term};
-use selkar_ui_shared::{Area, Button, Choice, Field, FieldKind, Problem, Weight, use_failure, use_strings};
+use selkar_ui_shared::{Area, Back, Button, Choice, Field, FieldKind, Problem, Weight, use_failure, use_strings};
 
 /// The fields, each with what is written in it.
 #[derive(Clone, Copy, PartialEq)]
@@ -98,7 +98,7 @@ pub(crate) fn PreorderForm(
             Problem { failure: failure() }
             div { class: "actions",
                 Button { label, weight: Weight::Primary, disabled: busy() }
-                Button { label: texts.cancel, weight: Weight::Link, disabled: busy(), onclick: oncancel }
+                Back { label: texts.cancel, disabled: busy(), onback: oncancel }
             }
         }
     }

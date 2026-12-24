@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:36.992770
-+ Revised: 	2026/12/24 15:15:36.992770
++ Revised: 	2026/12/24 17:23:26.601791
 */
 
 //! One preorder: what it is, your sign-up, and what has happened so far.
@@ -9,7 +9,7 @@
 use dioxus::prelude::*;
 use selkar_backend_client::Backend;
 use selkar_i18n::fill;
-use selkar_ui_shared::{Button, Facts, History, StatusChip, Trouble, Weight, use_loaded, use_strings};
+use selkar_ui_shared::{Back, Facts, History, StatusChip, Trouble, use_loaded, use_strings};
 
 use crate::sign_up::SignUp;
 
@@ -41,7 +41,7 @@ pub fn PreorderPage(id: i64, onback: EventHandler<()>) -> Element {
     rsx! {
         main { class: "page",
             div { class: "actions way",
-                Button { label: texts.back, weight: Weight::Link, onclick: onback }
+                Back { onback }
             }
             Trouble { failure, onretry: reload }
             if let Some(preorder) = (preorder.value)() {

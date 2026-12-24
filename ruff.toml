@@ -1,7 +1,13 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/24 12:22:20.205107
-#+ Revised: 	2026/12/24 12:22:20.205107
+#+ Revised: 	2026/12/24 17:23:27.975536
 # ------------------------------------------------------------------------------
 
 line-length = 120
+
+[lint.per-file-ignores]
+# these name the folder of a shared script first, then import it
+"{packaging,tests}/**/{build,update,release,forge}.py" = ["E402"]
+"tests/forge.py" = ["E402"]
+"packaging/readme_pictures.py" = ["E402"]

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:35.115113
-+ Revised: 	2026/12/24 16:57:32.891924
++ Revised: 	2026/12/24 17:23:27.317089
 */
 
 //! The shell: provides the language, the server and the sign-in to every screen, and places them.
@@ -11,8 +11,8 @@ use selkar_accounts::Failure;
 use selkar_backend_client::Backend;
 use selkar_connection::Connection;
 use selkar_credentials::token_store;
+use selkar_device::Choices;
 use selkar_i18n::Strings;
-use selkar_locale::device_language;
 use selkar_notifications::Leads;
 use selkar_ui_account::{AccountScreen, Welcome};
 use selkar_ui_admin::AdminScreen;
@@ -20,13 +20,19 @@ use selkar_ui_buying::{Browse, Mine, PreorderPage};
 use selkar_ui_home::Home;
 use selkar_ui_notices::{Bell, Notices, Opened, use_watch};
 use selkar_ui_selling::ShopScreen;
-use selkar_ui_shared::{Kept, SignedIn, THEME, use_account, use_keep, use_memory, use_remembered, use_strings};
+use selkar_ui_settings::{FoldedSettings, Settings};
+use selkar_ui_shared::{
+    Kept, SignedIn, THEME, colours_of, use_account, use_bars, use_device_choices, use_keep, use_memory, use_remembered,
+    use_strings,
+};
+use selkar_ui_updates::{News, use_updates};
 
 /// The whole app.
 #[component]
 pub fn Shell() -> Element {
     let backend = use_hook(|| Backend::for_this_build(token_store()));
-    rsx! { ShellWith { backend } }
+    let device = use_hook(Choices::read);
+    rsx! { ShellWith { backend, device } }
 }
 
 /// What [`ShellWith`] is given. Two are never told apart, because the app has one server.
@@ -37,6 +43,9 @@ pub struct ShellProps {
     /// The remembered choices, instead of the ones kept on this device.
     #[props(default)]
     kept: Option<Kept>,
+    /// What is chosen for this device.
+    #[props(default)]
+    device: Choices,
 }
 
 impl PartialEq for ShellProps {
@@ -51,7 +60,9 @@ impl PartialEq for ShellProps {
     reason = "a component, whose properties are written by hand for their comparison"
 )]
 pub fn ShellWith(props: ShellProps) -> Element {
-    let lang = use_context_provider(|| Signal::new(device_language()));
+    let device = use_device_choices(props.device);
+    use_bars();
+    use_updates();
     let backend = use_context_provider(|| props.backend);
     let mut signed_in = use_context_provider(|| Signal::new(SignedIn::Unknown));
     let memory = use_memory(props.kept);
@@ -77,13 +88,15 @@ pub fn ShellWith(props: ShellProps) -> Element {
         document::Title { "Selkar" }
         document::Meta { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" }
         style { {THEME} }
-        div { lang: lang.read().code(),
+        style { {colours_of(device.choices().theme)} }
+        div { lang: device.lang().code(),
             match signed_in() {
                 SignedIn::Unknown => rsx! { Home { state: connection(), onretry: resume } },
-                SignedIn::Nobody(_) => rsx! { Welcome {} },
+                SignedIn::Nobody(_) => rsx! { Welcome { FoldedSettings {} } },
                 SignedIn::As(_) if memory.is_ready() => rsx! { Rooms {} },
                 SignedIn::As(_) => rsx! {},
             }
+            News {}
         }
     }
 }
@@ -198,7 +211,7 @@ fn Rooms() -> Element {
                     (Room::Preorders, None) => rsx! { Browse { onopen: open } },
                     (Room::SignUps, None) => rsx! { Mine { onopen: open } },
                     (Room::Shop, _) => rsx! { ShopScreen {} },
-                    (Room::Account, _) => rsx! { AccountScreen {} },
+                    (Room::Account, _) => rsx! { AccountScreen { Settings {} } },
                     (Room::Admin, _) => rsx! { AdminScreen {} },
                     (Room::Notices, _) => rsx! { Notices { watch, onopen: open_entry } },
                 }

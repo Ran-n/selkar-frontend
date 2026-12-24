@@ -1,14 +1,25 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/24 18:12:31.837406
++ Revised: 	2026/12/24 18:12:31.837406
+*/
+
 //! The first screen's HTML in each state and language.
 #![cfg(not(target_arch = "wasm32"))]
 
 use dioxus::prelude::*;
 use selkar_connection::Connection;
+use selkar_device::Choices;
 use selkar_i18n::Lang;
 use selkar_ui_home::Home;
+use selkar_ui_shared::use_device_choices;
 
 #[component]
 fn Stage(state: Connection, lang: Lang) -> Element {
-    use_context_provider(|| Signal::new(lang));
+    use_device_choices(Choices {
+        lang: Some(lang),
+        ..Choices::default()
+    });
     rsx! { Home { state, onretry: |()| {} } }
 }
 

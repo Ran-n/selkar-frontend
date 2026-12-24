@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:01.176251
-+ Revised: 	2026/12/24 16:05:12.969857
++ Revised: 	2026/12/24 20:52:49.297744
 -->
 
 # Changelog
@@ -15,6 +15,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Added settings for each device: the language (the system's, Galician or English) and a light or dark look.
+- Added an updater for Windows and Android, which checks GitHub and GitLab once a day and installs only files signed by Selkar.
+- Added an About section with the version, the author, the licences and where to report a problem.
+- Added the app's icon.
+- Added a Windows installer, for everyone on the computer or for one person, and a portable program, Android packages, and a web release that opens without a connection.
+- Added Android's way back: it leads to the screen before, and the app draws under the system's bars.
 - Added the notification list with its bell, Android pushes, computer notifications, and a choice of which kinds show outside
   the app.
 - Added the buyer screens: finding preorders, signing up, declining, and following every sign-up.

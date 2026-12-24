@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/24 12:22:03.022877
-#+ Revised: 	2026/12/24 12:22:03.022877
+#+ Revised: 	2026/12/24 17:23:25.812253
 # ------------------------------------------------------------------------------
 
 [package]
@@ -20,6 +20,18 @@ workspace = true
 [dependencies]
 selkar-ui-workspace.workspace = true
 dioxus = { workspace = true, features = ["launch", "logger"] }
+
+[target.'cfg(not(any(target_arch = "wasm32", target_os = "android")))'.dependencies]
+selkar-desktop.workspace = true
+selkar-device.workspace = true
+selkar-locale.workspace = true
+selkar-paths.workspace = true
+selkar-ui-updates.workspace = true
+selkar-updater.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile = "3"
 
 [features]
 default = []

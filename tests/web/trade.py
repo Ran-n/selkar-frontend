@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/24 15:15:40.478418
-Revised: 2026/12/24 16:05:15.806584
+Revised: 2026/12/24 20:54:22.306389
 
 One preorder from its draft until its units are collected, and one that a buyer declines.
 
@@ -15,6 +15,9 @@ from datetime import UTC, datetime, timedelta
 from people import Person
 from playwright.sync_api import expect
 from walker import PASSWORD, Walk
+
+# what the preorders are called: the one followed, by the walk's number, and the one declined, by its buyer
+TITLE, OTHER = "Caixa {}", "Outra {}"
 
 
 def write_draft(walk: Walk, title: str) -> None:
@@ -85,7 +88,7 @@ def hand_over(walk: Walk) -> None:
 
 def granted(vendor: Person, buyer: Person) -> str:
     """The title of another preorder, closed, with two units for `buyer`."""
-    title = f"Outra {buyer.email}"
+    title = OTHER.format(buyer.email)
     closes_at = (datetime.now(UTC) + timedelta(days=7)).isoformat()
     terms = {"title": title, "description": "", "total_quantity": None, "max_per_buyer": 2, "closes_at": closes_at}
     terms |= {"unit_price_cents": None, "currency": None, "expected_on": None}
@@ -151,7 +154,7 @@ def come_late(walk: Walk, title: str) -> None:
 def trade(walk: Walk, url: str, vendor: tuple[int, str]) -> None:
     """The vendor is signed in on the shop's screen; at the end the buyer is on theirs."""
     number, vendor_email = vendor
-    title, email = f"Caixa {number}", f"b{number}@example.org"
+    title, email = TITLE.format(number), f"b{number}@example.org"
     admin = Person(url, "admin@example.org", PASSWORD).sign_in()
     buyer = Person.new(url, email, ("Uxía B", PASSWORD))
     iago = Person.new(url, f"c{number}@example.org", ("Iago", PASSWORD))

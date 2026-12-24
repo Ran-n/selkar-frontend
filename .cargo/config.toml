@@ -1,14 +1,19 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/24 12:22:00.635144
-#+ Revised: 	2026/12/24 16:05:12.879736
+#+ Revised: 	2026/12/24 18:12:30.764785
 # ------------------------------------------------------------------------------
 
 [alias]
 # The tests under cargo-llvm-cov, failing below the line gate. Some code can't run in them, so the gate leaves it out:
 # the app crate only launches Dioxus, the screens (ui) mostly answer clicks and typing, and the credential stores,
-# notifications and Android's bridge need the real system. tests/web and tests/android walk through all of that in the real app.
-coverage = ["llvm-cov", "--locked", "--workspace", "--failure-mode", "all", "--fail-under-lines", "90", "--ignore-filename-regex", "crates.(app|ui|platform.credentials|platform.android|platform.notices.src.(computer|android|web)).", "--show-missing-lines"]
+# notifications and Android's bridge need the real system. tests/web and tests/android walk through all of that in the real app, and tests/desktop/update.py
+# has the real app replace itself (platform/updater/src/place).
+coverage = ["llvm-cov", "--locked", "--workspace", "--failure-mode", "all", "--fail-under-lines", "90", "--ignore-filename-regex", "crates.(app|ui|platform.credentials|platform.android|platform.desktop|platform.updater.src.place|platform.notices.src.(computer|android|web)).", "--show-missing-lines"]
+
+# Tests and `cargo run` never touch the data of the app installed on this computer.
+[env]
+SELKAR_DATA_DIR = { value = "target/data", relative = true }
 
 # Android linkers for dx on Windows: dx 0.7.10 passes Windows paths in an argument file clang misreads, so these
 # wrappers fix the file first (packaging/android/ndk_link.py). On another host set CARGO_TARGET_<TRIPLE>_LINKER to the
@@ -18,3 +23,6 @@ linker = "packaging/android/link-x86_64-linux-android.cmd"
 
 [target.aarch64-linux-android]
 linker = "packaging/android/link-aarch64-linux-android.cmd"
+
+[target.armv7-linux-androideabi]
+linker = "packaging/android/link-armv7-linux-androideabi.cmd"

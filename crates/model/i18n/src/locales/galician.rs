@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:32.977054
-+ Revised: 	2026/12/24 16:57:32.618114
++ Revised: 	2026/12/24 18:12:31.061882
 */
 
 //! Galician.
 
-use crate::{KindStrings, NoticeStrings, PreorderStrings, SellingStrings, Strings};
+use crate::{KindStrings, NoticeStrings, PreorderStrings, SellingStrings, SettingsStrings, Strings, UpdateStrings};
 
 pub(crate) static GALICIAN: Strings = Strings {
     tagline: "Anótate ás reservas e ségueas ata que cheguen.",
@@ -77,6 +77,68 @@ pub(crate) static GALICIAN: Strings = Strings {
     over_stock_refused: "Non quedan tantas unidades.",
     undecided: "Antes tes que decidir sobre todas as reservas.",
     vendor_not_approved: "A túa tenda ten que estar aprobada para facer isto.",
+    settings: SettingsStrings {
+        settings: "Axustes",
+        language: "Lingua",
+        as_system: "Sistema",
+        look: "Aspecto",
+        light: "Claro",
+        dark: "Escuro",
+        about: "Acerca de Selkar",
+        version: "Versión {0}",
+        from_source: "compilada desde o código",
+        made_by: "Feito por {0} · publicado por Breren",
+        licence: "Licenza PayBack (PBL) v{0}",
+        source_code: "Código fonte",
+        releases: "Versións publicadas",
+        changelog: "Que cambiou",
+        report: "Informar dun problema",
+        third_party: "Licenzas de terceiros",
+        saved: "Gardado: {0}",
+        not_saved: "Non se puido gardar o ficheiro.",
+    },
+    updates: UpdateStrings {
+        title: "Actualizacións",
+        source: "Esta copia compilouse desde o código. Actualízaa con git pull e compila de novo.",
+        never: "Aínda non se comprobou.",
+        checking: "Comprobando…",
+        latest: "Selkar está ao día (última comprobación: {0}).",
+        available: "Selkar {0} está dispoñible.",
+        no_build: "Saíu Selkar {0}, pero aínda non o hai para este sistema.",
+        skipped: "Selkar {0} está dispoñible; escolliches saltalo.",
+        failed: "Non se puido comprobar se hai actualizacións: {0}.",
+        automatic: "Comprobar cada día",
+        check: "Comprobar agora",
+        unskip: "Deixar de saltar {0}",
+        update: "Actualizar e reiniciar",
+        update_phone: "Actualizar",
+        skip: "Saltar esta versión",
+        hide: "Agochar",
+        downloading: "Descargando Selkar {0}… {1}",
+        installing: "Instalando Selkar {0}…",
+        cancel: "Cancelar",
+        waits: "Selkar {0} está listo. Empeza cando peches Selkar.",
+        restart: "Reiniciar agora",
+        handed: "Android pídeche que confirmes a actualización.",
+        allow: "Permite que Selkar instale aplicacións e preme Actualizar outra vez.",
+        updated: "Actualizado a Selkar {0}.",
+        bad_sum: "A descarga de Selkar {0} non coincide coa súa suma de verificación e non se instalou.",
+        bad_sign: "A descarga de Selkar {0} non está asinada coa clave de Selkar e non se instalou.",
+        no_download: "Non se puido descargar Selkar {0}: {1}.",
+        no_place: "Non se puido instalar Selkar {0}, así que nada cambiou. Descárgao da páxina da versión.",
+        stopped: "O instalador de Selkar {0} parou antes de rematar. O seu rexistro: {1}",
+        no_web_view: "Selkar precisa Microsoft Edge WebView2 e este ordenador non o ten. Preme Aceptar para obtelo na páxina de Microsoft (escolle o Evergreen Bootstrapper) e abre Selkar outra vez.",
+        page: "Páxina da versión",
+        reasons: [
+            "tardou de máis",
+            "non se atopou o servidor",
+            "fallou a conexión",
+            "a resposta non ten sentido",
+            "a conexión non é segura",
+            "o servidor respondeu {0}",
+            "non se puido gardar o ficheiro",
+        ],
+    },
     notices: NoticeStrings {
         notices: "Avisos",
         unread: "Avisos, {0} sen ler",

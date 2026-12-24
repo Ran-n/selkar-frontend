@@ -1,0 +1,19 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/23 18:22:41.065813
+#+ Revised: 	2026/12/24 17:23:37.004757
+# ------------------------------------------------------------------------------
+
+# A stand-in for GitHub and GitLab in the updater tests
+[package]
+name = "selkar-test-forge"
+description = "A local HTTP server with canned answers for the updater tests"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

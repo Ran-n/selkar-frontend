@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 14:19:15.475495
-+ Revised: 	2026/12/24 15:15:34.317215
++ Revised: 	2026/12/24 18:12:32.302844
 */
 
 //! The controls.
@@ -42,6 +42,16 @@ pub fn Button(
         }
     };
     rsx! { button { class, r#type: kind, disabled, onclick: click, {label} } }
+}
+
+/// Leads back to the screen before, as "Back" or as `label`. A phone's own way back presses it too
+/// (`packaging/android/MainActivity.kt`).
+#[component]
+pub fn Back(label: Option<&'static str>, #[props(default)] disabled: bool, onback: EventHandler<()>) -> Element {
+    let label = label.unwrap_or(use_strings().preorders.back);
+    rsx! {
+        button { class: "link", r#type: "button", "data-back": "", disabled, onclick: move |_| onback.call(()), {label} }
+    }
 }
 
 /// What a [`Field`] is for: it picks the keyboard and what a password manager fills in.

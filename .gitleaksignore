@@ -1,0 +1,9 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/24 23:40:44.217464
+#+ Revised: 	2026/12/24 23:40:44.217464
+# ------------------------------------------------------------------------------
+
+# The public halves of the release keys, which every copy of the app carries
+crates/platform/updater/src/signature/keys.rs:generic-api-key:18
+crates/platform/updater/src/signature/keys.rs:generic-api-key:20

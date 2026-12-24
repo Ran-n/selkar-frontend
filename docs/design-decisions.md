@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:14.100978
-+ Revised: 	2026/12/24 16:57:32.931039
++ Revised: 	2026/12/24 23:39:47.958598
 -->
 
 # Design decisions
@@ -29,8 +29,8 @@ of reach of scripts, and no cross-origin rules are needed.
 
 ## Colours are roles
 
-`crates/ui/shared/assets/theme.css` names each colour by its job and gives it a light and a dark value that follows the
-device. The browser test checks that every text has a contrast of at least 4.5:1 in both.
+`crates/ui/shared/assets/theme.css` names each colour by its job and gives it a light value, and `dark.css` a dark one; which
+holds follows the device, or the look the person chose. The browser test checks that every text has a contrast of at least 4.5:1 in both.
 
 ## Where the sign-in is kept
 
@@ -51,6 +51,44 @@ form checks are off, because they speak the browser's language.
 
 The app is a page on every platform, so one mechanism, `localStorage`, keeps filters, searches and the last screen
 everywhere. Nothing secret goes in it.
+
+## The language and the look belong to the device
+
+They are kept in a file beside the app's data (on the web, in the page's storage) and read before the first frame, so
+the app never changes its look or language after it is drawn. (Android's own start screen follows the system: the app
+isn't running yet.) They hold before anyone signs in, so they can't belong to an account.
+
+## The updater proves a file before it asks for it
+
+A release goes out on GitHub and GitLab, and the app asks both, once a day. The new file's BLAKE3 sum and version are
+signed (Ed25519, in minisign's format) and checked before the first byte is downloaded, then the file against them. The
+app carries two public keys, so losing one doesn't strand anyone. An installed copy runs the new installer, a portable
+one swaps its program, and Android's own installer asks the person. The web has no updater, since its site serves the
+newest one.
+
+The Windows installer proposes everyone on the computer (2026-12-24), and one person alone is still offered. A copy for
+everyone sits in Program Files, which the app can't write to. So it runs itself once as an administrator, and that run
+trusts nothing it is told: it reads the new installer once, checks its signature, writes the checked bytes beside the
+program and starts them. All it writes stays there, the installer's temporary files too, never in the person's own folders,
+where another program could put something else in its place. Windows asks while the app is still open, so a no changes nothing. When an
+administrator's own account answers for somebody else, the app isn't opened again afterwards: it would open as theirs.
+A copy for one person never asks.
+
+An open copy says so to every session of the computer, because one person's update or uninstall would otherwise break the
+copy another person has open.
+
+It asks from the computer's own address, without a proxy: the requests say only the app's name and version, and the daily
+check can be turned off.
+
+## No licence key
+
+The other apps of the publisher ask for one. This one doesn't, from shops or buyers (2026-12-24): people sign up here to
+buy from somebody else.
+
+## Windows and Android have packages; Linux, macOS and iOS don't yet
+
+Nobody has tried it on a Linux or a Mac desktop, so none is published; it builds from source there. The web app covers
+them, and iPhones.
 
 ## The app counts units before the server does
 

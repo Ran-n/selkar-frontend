@@ -1,0 +1,22 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/24 17:08:54.226650
++ Revised: 	2026/12/24 17:23:37.576254
+*/
+
+/* The dark value of every colour role in theme.css. src/device.rs says when they hold. */
+
+:root {
+    --ground: #191713;
+    --surface: #24211c;
+    --line: #403a30;
+    --edge: #857c6c;
+    --text: #f1ece1;
+    --text-soft: #b9b0a0;
+    --accent: #e0a070;
+    --on-accent: #24160b;
+    --good: #86c9a0;
+    --bad: #f0968d;
+    --off: #39342b;
+    --on-off: #b8af9f;
+}

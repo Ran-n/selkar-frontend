@@ -1,0 +1,42 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/23 18:22:15.963421
+#+ Revised: 	2026/12/24 17:23:31.894680
+# ------------------------------------------------------------------------------
+
+# The in-app updater, without any window
+[package]
+name = "selkar-updater"
+description = "The in-app updater: the check on two forges, release signatures, verified downloads and putting them in place"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+selkar-desktop.workspace = true
+selkar-network.workspace = true
+base64 = "0.23"
+blake2 = "0.11"
+blake3 = "1.8"
+ed25519-dalek = "3.0"
+getrandom = "0.4"
+semver.workspace = true
+serde_json.workspace = true
+tempfile = "3"
+thiserror.workspace = true
+tracing.workspace = true
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni.workspace = true
+selkar-android.workspace = true
+
+[dev-dependencies]
+selkar-test-forge.workspace = true
+minisign-verify = "0.3"
+proptest = "1"
+
+[lints]
+workspace = true

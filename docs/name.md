@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:15.017257
-+ Revised: 	2026/12/24 12:22:15.017257
++ Revised: 	2026/12/24 17:23:27.646173
 -->
 
 # The name Selkar
@@ -24,10 +24,10 @@ two old roots, not one that anybody ever used.
 
 One source gives \*karso- as the origin of *carr* instead of \*karros; the meaning is the same.
 
-**Sources**, read through web search on 2026-12-24: Wiktionary's reconstructions of \*selwā (which cites Matasović's
-*Etymological Dictionary of Proto-Celtic*) and \*karros, and Omniglot's
-[words for wagons](https://www.omniglot.com/celtiadur/2019/11/30/wagons-carts/). Matasović's and eDIL's own entries are
-still to be read.
+**Sources**, read on 2026-12-24: the entries \*selwā "possession" and \*karro- "wagon" of Matasović's *Etymological
+Dictionary of Proto-Celtic* ([scan](https://archive.org/details/matasovic-etymological-dictionary-of-proto-celtic)), which
+give *selb* and *carr* in Old Irish; Wiktionary's reconstructions of both, and Omniglot's
+[words for wagons](https://www.omniglot.com/celtiadur/2019/11/30/wagons-carts/). eDIL wasn't read.
 
 ## Collisions (checked 2026-12-24)
 
@@ -35,4 +35,5 @@ still to be read.
   included, and owns selkar.com. The maintainer knew this and kept the name.
 - selkar.net is taken. selkar.app, .es, .io and .org had no DNS records.
 - No app called Selkar was found on Google Play or the App Store. The nearest is Selar, which sells digital products.
-- The trademark registers (EUIPO, OEPM, USPTO) are still to be searched before the first release.
+- A web search found no trademark called Selkar. The registers themselves haven't been searched:
+  [TMview](https://www.tmdn.org/tmview/), which covers the EUIPO's and the OEPM's, refused an automated search.

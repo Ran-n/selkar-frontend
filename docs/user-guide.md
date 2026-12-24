@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:40.390242
-+ Revised: 	2026/12/24 16:57:32.960348
++ Revised: 	2026/12/24 20:53:41.274126
 -->
 
 # User guide
@@ -52,6 +52,17 @@ preorder; shops, when sign-ups close, somebody declines or has priority, and wha
 - **On the web** they are only in the list.
 
 Under **On your phone and computer** you choose which kinds show outside the app. The list always has every one.
+
+### Settings
+
+They are under **Account**, and under the sign-in before you have one. They belong to the device, not to the account.
+
+- **Language** and **Look**: the system's, or the one you choose.
+- **Updates** (Windows and Android): Selkar looks for a new version once a day and tells you. Nothing is downloaded until
+  you press **Update**, and only a file signed by Selkar is installed. On Windows, a Selkar installed for everyone asks for
+  administrator permission first. You can skip a version, look now, or turn the daily look off. The web app is always the
+  newest.
+- **About**: the version, who makes it, the licences and where to report a problem.
 
 ### Some accounts have priority
 

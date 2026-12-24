@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:35.216718
-+ Revised: 	2026/12/24 16:05:14.881537
++ Revised: 	2026/12/24 17:23:27.404731
 */
 
 //! Which screen the shell shows, and what is on it. The clicks and the typing are tested in a real browser (tests/web).
@@ -14,7 +14,8 @@ use dioxus::dioxus_core::NoOpMutations;
 use dioxus::prelude::*;
 use selkar_accounts::{StoreFailure, TokenStore};
 use selkar_backend_client::Backend;
-use selkar_i18n::Strings;
+use selkar_device::{Choices, Theme};
+use selkar_i18n::{Lang, Strings};
 use selkar_notifications::NotificationKind;
 use selkar_ui_workspace::{ShellProps, ShellWith};
 use serde_json::{Value, json};
@@ -41,6 +42,12 @@ impl TokenStore for Held {
         Ok(())
     }
 }
+
+/// A device where Galician and the dark look were chosen.
+const CHOSEN: Choices = Choices {
+    lang: Some(Lang::Galician),
+    theme: Theme::Dark,
+};
 
 /// The app's HTML once it shows `wanted`, a text in this computer's language.
 async fn screen_with(base: String, token: Option<&'static str>, wanted: Pick) -> String {
@@ -185,6 +192,35 @@ async fn the_bell_counts_and_the_list_says_what_happened() {
     assert!(html.contains(&said), "{html}");
     let bell = selkar_i18n::fill(texts().notices.unread, &["1"]);
     assert!(html.contains(&bell), "{html}");
+}
+
+#[test]
+fn the_choices_of_the_device_hold_before_anyone_signs_in() {
+    let backend = Backend::at("http://127.0.0.1:1", PATIENCE, Some(Arc::new(Held(None))));
+    let props = ShellProps::builder().backend(backend).device(CHOSEN).build();
+    let mut dom = VirtualDom::new_with_props(ShellWith, props);
+    dom.rebuild_in_place();
+    let html = dioxus_ssr::render(&dom);
+    assert!(html.contains(Lang::Galician.strings().checking), "{html}");
+    assert!(html.contains("lang=\"gl\""), "{html}");
+    assert!(!html.contains("prefers-color-scheme: dark"), "{html}");
+}
+
+#[tokio::test]
+async fn the_settings_are_there_with_and_without_an_account() {
+    let folded = screen_with("http://127.0.0.1:1".into(), None, |texts| texts.settings.settings).await;
+    let server = server(buyer(), None).await;
+    let open = room_with("account", (server.uri(), Some("t0ken")), |texts| texts.sign_out).await;
+    for html in [folded, open] {
+        for part in [
+            texts().settings.look,
+            texts().updates.source,
+            texts().settings.third_party,
+            "Galego",
+        ] {
+            assert!(html.contains(part), "{part} is missing: {html}");
+        }
+    }
 }
 
 fn buyer() -> Value {

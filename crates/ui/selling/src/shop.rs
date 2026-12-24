@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:33.955519
-+ Revised: 	2026/12/24 16:05:14.336888
++ Revised: 	2026/12/24 18:12:32.015838
 */
 
 //! Your shop: applying for one, where the application stands, editing it in place, and its preorders.
@@ -10,7 +10,7 @@ use dioxus::prelude::*;
 use selkar_accounts::{Failure, Refusal, Vendor, VendorStatus};
 use selkar_backend_client::Backend;
 use selkar_ui_shared::{
-    Area, Button, Field, FieldKind, Loaded, Problem, Trouble, Weight, use_failure, use_loaded, use_remembered,
+    Area, Back, Button, Field, FieldKind, Loaded, Problem, Trouble, Weight, use_failure, use_loaded, use_remembered,
     use_strings,
 };
 
@@ -150,7 +150,7 @@ fn Editor(
                     weight: Weight::Primary,
                     disabled: busy(),
                 }
-                Button { label: texts.cancel, weight: Weight::Link, disabled: busy(), onclick: oncancel }
+                Back { label: texts.cancel, disabled: busy(), onback: oncancel }
             }
         }
     }

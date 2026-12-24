@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/24 12:22:10.842325
-#+ Revised: 	2026/12/24 12:22:10.842325
+#+ Revised: 	2026/12/24 18:12:31.761422
 # ------------------------------------------------------------------------------
 
 [package]
@@ -25,6 +25,7 @@ dioxus.workspace = true
 
 [target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
 dioxus-ssr.workspace = true
+selkar-device.workspace = true
 selkar-i18n.workspace = true
 
 [[test]]
