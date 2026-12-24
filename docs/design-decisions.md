@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:14.100978
-+ Revised: 	2026/12/24 15:15:35.296852
++ Revised: 	2026/12/24 16:57:32.931039
 -->
 
 # Design decisions
@@ -61,3 +61,23 @@ still decides: if a priority account signed up meanwhile, it refuses and the scr
 
 The server keeps UTC. The app shows and reads times in the device's time zone (`jiff`, which carries its own zone data
 for the web).
+
+## The app looks for news less and less while there is none
+
+What others do can't be foreseen, but it comes in bursts, as when a shop shares out units and then orders them. So the
+app looks 30 seconds after something new, and doubles the wait up to 5 minutes while nothing comes
+(`next_look` in `crates/model/notifications`). The page's own clock waits, so a phone with the app in the background
+asks for nothing; coming back to the app looks at once.
+
+## Android writes a push's words itself
+
+A push carries only what happened, and arrives when the Rust side isn't running. At each start the app gives Android
+the words for every kind in the person's language, so the texts still live only in `crates/model/i18n`. A
+push names its account, and only those of whoever is signed in are shown; signing out also takes away the ones on screen. Firebase's
+project is set at run time, because `dx` makes the Android project again at each build and leaves no place for its
+settings file.
+
+## Android asks to notify once there is something to tell
+
+The question comes with the first sign-up or application for a shop, not at the first start, when nobody knows yet what
+it would be for.

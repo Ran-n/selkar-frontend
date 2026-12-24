@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:14.408173
-+ Revised: 	2026/12/24 15:15:35.358039
++ Revised: 	2026/12/24 16:05:15.107165
 -->
 
 # Development guide
@@ -41,6 +41,19 @@ SELKAR_API_URL=http://127.0.0.1:8768 dx build --platform android --target x86_64
   manifest.
 - On Windows, linking goes through `packaging/android/ndk_link.py`, because `dx` 0.7.10 writes paths clang misreads.
 
+### Pushes
+
+Android pushes need the Firebase project the backend sends with (its development guide says how to make one). Add an
+Android app with the package `com.breren.selkar` to that project, download `google-services.json`, and give its path when
+building:
+
+```sh
+SELKAR_GOOGLE_SERVICES=/path/to/google-services.json dx build --platform android --target aarch64-linux-android
+```
+
+Nothing in that file is secret, but it stays out of the repository because it belongs to one installation. Without it the
+app builds and works, with no pushes.
+
 ## Test
 
 `bash packaging/ci.sh` runs every check but Android's: ruff, format and Clippy, the tests with a line-coverage gate,
@@ -55,8 +68,9 @@ requests, or by hand with `gh workflow run ci.yml --ref <branch>`.
   desktop size. `--shots DIR` keeps the pictures. A stand-in answers it (`tests/web/stand_in.py`); `--server URL` uses a
   real backend, which needs an account `admin@example.org` with the test's password, made an admin with
   `selkar-backend grant-admin admin@example.org`.
-- `uv run --no-project --with playwright python tests/android/walk.py emulator-5554` signs in on an emulator with the build above, in both themes, follows a whole
-  preorder in the app's web view, and checks
+- `uv run --no-project --with playwright python tests/android/walk.py emulator-5554` uses the build above, made with any
+  `google-services.json`, on an emulator without Google Play (it needs root to hand over a push). In both themes it
+  signs in, follows a whole preorder in the app's web view, sends a push while the app is closed and opens it, and checks
   that the sign-in outlives the app and is kept encrypted. It refuses a real phone, and removes the app at the end.
 
 ## Layout
@@ -68,17 +82,20 @@ selkar-frontend/
 │   ├── model/accounts          accounts, shops, and what can go wrong
 │   ├── model/connection        whether the server can be reached
 │   ├── model/preorders         preorders, their form, and ways to share out units
+│   ├── model/notifications     what people are told, where it leads, when to look for more
 │   ├── model/i18n              every text, in every language
 │   ├── platform/android        the bridge to the Android activity
 │   ├── platform/backend        the server over HTTP, and the sign-in
 │   ├── platform/credentials    the sign-in token in the system's store
 │   ├── platform/locale         the language the device asks for
+│   ├── platform/notices        the computer's notifications, and pushes on Android
 │   ├── ui/shared               the theme and the controls
 │   ├── ui/home                 the first screen, until the server answers
 │   ├── ui/account              signing in and up, your account
 │   ├── ui/buying               finding preorders, signing up, your sign-ups
 │   ├── ui/selling              your shop, its preorders, sharing out
 │   ├── ui/admin                approving shops, setting account types
+│   ├── ui/notices              the bell, the list, and what shows outside the app
 │   └── ui/workspace            the shell that places the screens
 ├── contract/                   copies of the backend's answers, for the tests
 ├── vendor/dioxus-desktop       a patched copy (PATCHED.md says why)

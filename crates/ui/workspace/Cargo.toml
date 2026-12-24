@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/24 12:22:13.667142
-#+ Revised: 	2026/12/24 15:15:34.891746
+#+ Revised: 	2026/12/24 16:57:32.858220
 # ------------------------------------------------------------------------------
 
 [package]
@@ -30,6 +30,9 @@ selkar-ui-admin.workspace = true
 selkar-ui-buying.workspace = true
 selkar-ui-selling.workspace = true
 selkar-ui-home.workspace = true
+selkar-ui-notices.workspace = true
+selkar-notices.workspace = true
+selkar-notifications.workspace = true
 selkar-ui-shared.workspace = true
 dioxus.workspace = true
 

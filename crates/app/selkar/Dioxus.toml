@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/24 12:22:03.689702
-#+ Revised: 	2026/12/24 12:22:03.689702
+#+ Revised: 	2026/12/24 16:05:13.122488
 # ------------------------------------------------------------------------------
 
 [application]
@@ -25,4 +25,5 @@ copyright = "Ran#"
 [android]
 identifier = "com.breren.selkar"
 # the web view's activity needs it, and dx's own list doesn't have it (vendor/dioxus-desktop/PATCHED.md)
-gradle_dependencies = ["androidx.lifecycle:lifecycle-process:2.8.7"]
+# firebase-messaging 24 is the last that builds with dx's Kotlin 2.0 and Android 14 SDK
+gradle_dependencies = ["androidx.lifecycle:lifecycle-process:2.8.7", "com.google.firebase:firebase-messaging:24.1.2"]

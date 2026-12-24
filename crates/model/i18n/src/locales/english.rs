@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:32.868414
-+ Revised: 	2026/12/24 15:36:24.490845
++ Revised: 	2026/12/24 16:05:13.387540
 */
 
 //! English.
 
-use crate::{PreorderStrings, SellingStrings, Strings};
+use crate::{KindStrings, NoticeStrings, PreorderStrings, SellingStrings, Strings};
 
 pub(crate) static ENGLISH: Strings = Strings {
     tagline: "Sign up for preorders and follow them until they arrive.",
@@ -77,6 +77,76 @@ pub(crate) static ENGLISH: Strings = Strings {
     over_stock_refused: "There aren't that many units left.",
     undecided: "Decide about every sign-up first.",
     vendor_not_approved: "Your shop must be approved to do this.",
+    notices: NoticeStrings {
+        notices: "Notifications",
+        unread: "Notifications, {0} unread",
+        none: "Nothing yet. What happens to your sign-ups will show here.",
+        read_all: "Mark all as read",
+        new: "New",
+        other: "Something happened. Update Selkar to see what.",
+        push_heading: "On your phone and computer",
+        push_hint: "Tell me there too when… Everything always stays in the notifications list.",
+        granted: KindStrings {
+            said: "{0}: you get all the units you asked for",
+            name: "You get all your units",
+        },
+        granted_partly: KindStrings {
+            said: "{0}: you get some of the units you asked for",
+            name: "You get some of your units",
+        },
+        refused: KindStrings {
+            said: "{0}: you didn't get any units this time",
+            name: "You don't get any units",
+        },
+        sign_up_cancelled: KindStrings {
+            said: "{0}: the shop cancelled your sign-up",
+            name: "The shop cancels your sign-up",
+        },
+        ordered: KindStrings {
+            said: "{0} has been ordered",
+            name: "Your units are ordered",
+        },
+        arrived: KindStrings {
+            said: "{0} has arrived at the shop",
+            name: "Your units arrive",
+        },
+        preorder_cancelled: KindStrings {
+            said: "{0} was cancelled by the shop",
+            name: "A preorder you signed up for is cancelled",
+        },
+        sign_ups_closed: KindStrings {
+            said: "{0}: sign-ups have closed. Share out the units",
+            name: "Sign-ups close",
+        },
+        declined: KindStrings {
+            said: "{0}: a buyer declined their units",
+            name: "A buyer declines",
+        },
+        late_priority: KindStrings {
+            said: "{0}: a priority account signed up after closing",
+            name: "A priority account signs up late",
+        },
+        over_stock: KindStrings {
+            said: "{0}: priority accounts went over your total. Get more units",
+            name: "Priority goes over your total",
+        },
+        shop_approved: KindStrings {
+            said: "Your shop was approved. You can publish preorders",
+            name: "Your shop is approved",
+        },
+        shop_rejected: KindStrings {
+            said: "Your shop wasn't approved. See why",
+            name: "Your shop isn't approved",
+        },
+        shop_suspended: KindStrings {
+            said: "Your shop was suspended",
+            name: "Your shop is suspended",
+        },
+        new_application: KindStrings {
+            said: "A shop is waiting for approval",
+            name: "A shop asks for approval",
+        },
+    },
     preorders: PreorderStrings {
         preorders: "Preorders",
         sign_ups: "Sign-ups",

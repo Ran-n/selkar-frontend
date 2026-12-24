@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:35.115113
-+ Revised: 	2026/12/24 15:15:35.115113
++ Revised: 	2026/12/24 16:57:32.891924
 */
 
 //! The shell: provides the language, the server and the sign-in to every screen, and places them.
@@ -13,12 +13,14 @@ use selkar_connection::Connection;
 use selkar_credentials::token_store;
 use selkar_i18n::Strings;
 use selkar_locale::device_language;
+use selkar_notifications::Leads;
 use selkar_ui_account::{AccountScreen, Welcome};
 use selkar_ui_admin::AdminScreen;
 use selkar_ui_buying::{Browse, Mine, PreorderPage};
 use selkar_ui_home::Home;
+use selkar_ui_notices::{Bell, Notices, Opened, use_watch};
 use selkar_ui_selling::ShopScreen;
-use selkar_ui_shared::{Kept, SignedIn, THEME, use_account, use_memory, use_remembered, use_strings};
+use selkar_ui_shared::{Kept, SignedIn, THEME, use_account, use_keep, use_memory, use_remembered, use_strings};
 
 /// The whole app.
 #[component]
@@ -66,6 +68,11 @@ pub fn ShellWith(props: ShellProps) -> Element {
         });
     });
     use_hook(move || resume.call(()));
+    use_effect(move || {
+        if matches!(*signed_in.read(), SignedIn::Nobody(_)) {
+            selkar_notices::stop();
+        }
+    });
     rsx! {
         document::Title { "Selkar" }
         document::Meta { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" }
@@ -88,10 +95,18 @@ enum Room {
     Shop,
     Account,
     Admin,
+    Notices,
 }
 
 impl Room {
-    const ALL: [Self; 5] = [Self::Preorders, Self::SignUps, Self::Shop, Self::Account, Self::Admin];
+    const ALL: [Self; 6] = [
+        Self::Preorders,
+        Self::SignUps,
+        Self::Shop,
+        Self::Account,
+        Self::Admin,
+        Self::Notices,
+    ];
 
     /// Its name among the remembered choices.
     fn as_str(self) -> &'static str {
@@ -101,6 +116,7 @@ impl Room {
             Self::Shop => "shop",
             Self::Account => "account",
             Self::Admin => "admin",
+            Self::Notices => "notices",
         }
     }
 
@@ -111,6 +127,7 @@ impl Room {
             Self::Shop => texts.selling.shop,
             Self::Account => texts.account,
             Self::Admin => texts.admin,
+            Self::Notices => texts.notices.notices,
         }
     }
 }
@@ -131,30 +148,61 @@ fn Rooms() -> Element {
         .find(|room| room.as_str() == *kept.read())
         .unwrap_or(Room::Preorders);
     let open = move |id: i64| opened.set(Some(id));
+    let mut go = move |room: Room| {
+        opened.set(None);
+        kept.set(room.as_str().to_owned());
+    };
+    // a list of one: opening a notice makes the screen again, even the one already shown, so it asks the server
+    let mut visit = use_signal(|| 0);
+    let keep = use_keep();
+    let follow = use_callback(move |(_, leads, preorder): Opened| {
+        visit += 1;
+        match leads {
+            Leads::SignUp => {
+                go(Room::SignUps);
+                opened.set(preorder);
+            }
+            Leads::OwnPreorder | Leads::Shop => {
+                let open = preorder.map(|id| id.to_string()).unwrap_or_default();
+                keep.call(("selling.open", "", open));
+                go(Room::Shop);
+            }
+            Leads::Admin => go(Room::Admin),
+            Leads::Nowhere => {}
+        }
+    });
+    let watch = use_watch(follow);
+    let open_entry = move |entry: Opened| {
+        watch.read.call(entry.0);
+        follow.call(entry);
+    };
     rsx! {
         nav {
-            for room in rooms {
+            for room in rooms.filter(|room| *room != Room::Notices) {
                 button {
                     key: "{room.as_str()}",
                     r#type: "button",
                     aria_current: if shown == room { "page" },
-                    onclick: move |_| {
-                        opened.set(None);
-                        kept.set(room.as_str().to_owned());
-                    },
+                    onclick: move |_| go(room),
                     {room.label(texts)}
                 }
             }
+            Bell { unread: (watch.unread)(), is_current: shown == Room::Notices, onopen: move |()| go(Room::Notices) }
         }
-        match (shown, opened()) {
-            (Room::Preorders | Room::SignUps, Some(id)) => rsx! {
-                PreorderPage { id, onback: move |()| opened.set(None) }
-            },
-            (Room::Preorders, None) => rsx! { Browse { onopen: open } },
-            (Room::SignUps, None) => rsx! { Mine { onopen: open } },
-            (Room::Shop, _) => rsx! { ShopScreen {} },
-            (Room::Account, _) => rsx! { AccountScreen {} },
-            (Room::Admin, _) => rsx! { AdminScreen {} },
+        for visit in [visit()] {
+            div { key: "{visit}",
+                match (shown, opened()) {
+                    (Room::Preorders | Room::SignUps, Some(id)) => rsx! {
+                        PreorderPage { id, onback: move |()| opened.set(None) }
+                    },
+                    (Room::Preorders, None) => rsx! { Browse { onopen: open } },
+                    (Room::SignUps, None) => rsx! { Mine { onopen: open } },
+                    (Room::Shop, _) => rsx! { ShopScreen {} },
+                    (Room::Account, _) => rsx! { AccountScreen {} },
+                    (Room::Admin, _) => rsx! { AdminScreen {} },
+                    (Room::Notices, _) => rsx! { Notices { watch, onopen: open_entry } },
+                }
+            }
         }
     }
 }

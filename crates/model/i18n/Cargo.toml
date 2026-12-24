@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/24 12:22:06.524567
-#+ Revised: 	2026/12/24 15:15:32.586998
+#+ Revised: 	2026/12/24 16:05:13.195419
 # ------------------------------------------------------------------------------
 
 [package]
@@ -19,5 +19,6 @@ workspace = true
 
 [dependencies]
 selkar-accounts.workspace = true
+selkar-notifications.workspace = true
 selkar-preorders.workspace = true
 jiff.workspace = true

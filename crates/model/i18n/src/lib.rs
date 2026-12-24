@@ -1,17 +1,19 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:06.875337
-+ Revised: 	2026/12/24 15:15:32.636808
++ Revised: 	2026/12/24 16:05:13.284720
 */
 
 //! Every text the app shows, in every language. A language is one [`Strings`], so a missing text
 //! doesn't compile.
 
 mod locales;
+mod notice_strings;
 mod preorder_strings;
 mod strings;
 mod values;
 
+pub use notice_strings::{KindStrings, NoticeStrings};
 pub use preorder_strings::{PreorderStrings, SellingStrings};
 pub use strings::Strings;
 pub use values::fill;

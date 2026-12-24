@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:40.390242
-+ Revised: 	2026/12/24 15:36:28.428947
++ Revised: 	2026/12/24 16:57:32.960348
 -->
 
 # User guide
@@ -39,6 +39,19 @@ you asked for, or none.
 | Cancelled by the shop | You don't get them; the shop may say why |
 
 You can decline units you were granted until the shop orders them. They can then go to someone else.
+
+### Hear about it
+
+The bell shows how many notifications you haven't read, and its screen lists them all, newest first. Press one to go to
+its preorder. You are told when a shop shares out its units, cancels your sign-up, orders, receives or cancels a
+preorder; shops, when sign-ups close, somebody declines or has priority, and what became of their application.
+
+- **On Android** they also arrive with the app closed. The phone asks whether Selkar may notify you the first time you
+  sign up for something or ask for a shop. They stop when you sign out, or after a year without opening Selkar.
+- **On a computer** they show while Selkar is open.
+- **On the web** they are only in the list.
+
+Under **On your phone and computer** you choose which kinds show outside the app. The list always has every one.
 
 ### Some accounts have priority
 

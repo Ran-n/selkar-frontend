@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/24 12:22:02.312020
-#+ Revised: 	2026/12/24 15:15:32.394009
+#+ Revised: 	2026/12/24 16:05:13.046347
 # ------------------------------------------------------------------------------
 
 # Selkar's app: one workspace, layers as crate groups (docs/design-decisions.md).
@@ -21,6 +21,9 @@ publish = false
 [workspace.dependencies]
 selkar-accounts = { path = "crates/model/accounts" }
 selkar-preorders = { path = "crates/model/preorders" }
+selkar-notifications = { path = "crates/model/notifications" }
+selkar-notices = { path = "crates/platform/notices" }
+selkar-ui-notices = { path = "crates/ui/notices" }
 selkar-android = { path = "crates/platform/android" }
 selkar-credentials = { path = "crates/platform/credentials" }
 selkar-ui-account = { path = "crates/ui/account" }

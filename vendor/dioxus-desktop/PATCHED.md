@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 08:52:34.429175
-+ Revised: 	2026/12/24 09:31:59.471539
++ Revised: 	2026/12/24 16:05:16.056887
 -->
 
 # dioxus-desktop 0.7.10, on newer window and web view crates
@@ -25,5 +25,5 @@ them. The changes:
 - `src/app.rs` and `src/shortcut.rs`: the new shapes of a few menu, tray and shortcut types.
 
 On a Dioxus upgrade: drop this folder and the patch entry if `cargo audit` is clean without them, and then check that
-`Android entry point (`packaging/android/MainActivity.kt`) still starts the app. dioxus-desktop 0.8.0-alpha.4 still brings `glib` 0.18 and
+the Android entry point (`packaging/android/MainActivity.kt`) still starts the app. dioxus-desktop 0.8.0-alpha.4 still brings `glib` 0.18 and
 `proc-macro-error`, through `tao` 0.37 and `wry` 0.57.

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:33.955519
-+ Revised: 	2026/12/24 15:15:33.955519
++ Revised: 	2026/12/24 16:05:14.336888
 */
 
 //! Your shop: applying for one, where the application stands, editing it in place, and its preorders.
@@ -129,7 +129,11 @@ fn Editor(
             let saved = backend.save_vendor(id, &name, &description).await;
             busy.set(false);
             match saved {
-                Ok(vendor) => onsaved.call(vendor),
+                Ok(vendor) => {
+                    // now there is something to be told about
+                    selkar_notices::ask();
+                    onsaved.call(vendor);
+                }
                 Err(Failure::Refused(Refusal::Changed)) => onchanged.call(()),
                 Err(reason) => note.call(Some(reason)),
             }

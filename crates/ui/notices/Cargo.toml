@@ -1,0 +1,30 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/24 15:46:33.214478
+#+ Revised: 	2026/12/24 16:05:17.253878
+# ------------------------------------------------------------------------------
+
+[package]
+name = "selkar-ui-notices"
+description = "The bell, the list behind it, and which notices reach the phone"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+selkar-accounts.workspace = true
+selkar-backend-client.workspace = true
+selkar-i18n.workspace = true
+selkar-notices.workspace = true
+selkar-notifications.workspace = true
+selkar-preorders.workspace = true
+selkar-ui-shared.workspace = true
+dioxus.workspace = true
+serde_json.workspace = true
+tracing.workspace = true

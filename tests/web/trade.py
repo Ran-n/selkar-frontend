@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/24 15:15:40.478418
-Revised: 2026/12/24 15:36:29.631044
+Revised: 2026/12/24 16:05:15.806584
 
 One preorder from its draft until its units are collected, and one that a buyer declines.
 
@@ -111,6 +111,30 @@ def decline(walk: Walk, title: str) -> None:
     walk.look("22-sign-ups")
 
 
+def read_notices(walk: Walk, title: str) -> None:
+    """The bell counts what happened; an entry leads to its preorder, and the rest are marked read at once."""
+    walk.press("bell_4")
+    entry = walk.page.get_by_role("button").filter(has_text=walk.texts["has_arrived"].format(title))
+    expect(entry).to_be_visible()
+    walk.look("25-notices")
+    entry.click()
+    expect(walk.page.get_by_role("heading", name=title, exact=True)).to_be_visible()
+    walk.press("bell_3")
+    walk.press("read_all")
+    walk.press("bell")
+    expect(walk.page.locator(".entry.new")).to_have_count(0)
+    walk.page.get_by_text(walk.texts["outside"]).click()
+    switch = walk.page.get_by_role("checkbox", name=walk.texts["arrive_switch"])
+    expect(switch).to_be_checked()
+    switch.click()
+    expect(switch).not_to_be_checked()
+    walk.look("26-notices-read")
+    walk.press("preorders_tab")
+    walk.press("bell")
+    walk.page.get_by_text(walk.texts["outside"]).click()
+    expect(switch).not_to_be_checked()
+
+
 def come_late(walk: Walk, title: str) -> None:
     """An account with priority finds a preorder that closed, signs up, and has its units at once."""
     walk.press("preorders_tab")
@@ -149,10 +173,11 @@ def trade(walk: Walk, url: str, vendor: tuple[int, str]) -> None:
     walk.see("finish_it")
     walk.look("18-arrived")
     hand_over(walk)
-    title = granted(Person(url, vendor_email, PASSWORD).sign_in(), buyer)
+    other = granted(Person(url, vendor_email, PASSWORD).sign_in(), buyer)
     walk.sign_out()
     walk.sign_in(email)
-    decline(walk, title)
+    read_notices(walk, title)
+    decline(walk, other)
     walk.sign_out()
     walk.sign_in(late.email)
-    come_late(walk, title)
+    come_late(walk, other)

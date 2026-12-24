@@ -1,12 +1,10 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:36.741201
-+ Revised: 	2026/12/24 15:36:25.768764
++ Revised: 	2026/12/24 16:05:13.927124
 */
 
 //! Preorders and sign-ups, against the server's exact answers.
-
-use std::sync::Arc;
 
 use jiff::tz::TimeZone;
 use selkar_accounts::{Failure, Refusal};
@@ -14,9 +12,8 @@ use selkar_backend_client::{Settle, Wanted};
 use selkar_preorders::{Form, Grant, PreorderStatus, ReservationStatus};
 use serde_json::{Value, json};
 use wiremock::matchers::{body_json, query_param};
-use wiremock::{MockServer, ResponseTemplate};
 
-use crate::support::{Memory, answer, app, contract, error, on};
+use crate::support::{answer, contract, error, mount, on, start};
 
 fn own() -> Value {
     contract(include_str!("../../../../../contract/preorder-own.json"))
@@ -24,16 +21,6 @@ fn own() -> Value {
 
 fn reservation() -> Value {
     contract(include_str!("../../../../../contract/reservation.json"))
-}
-
-async fn start() -> (MockServer, selkar_backend_client::Backend) {
-    let server = MockServer::start().await;
-    let backend = app(&server, &Arc::new(Memory::default()));
-    (server, backend)
-}
-
-async fn mount(server: &MockServer, mock: wiremock::MockBuilder, reply: ResponseTemplate) {
-    mock.respond_with(reply).expect(1).mount(server).await;
 }
 
 #[tokio::test]

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:37.104440
-+ Revised: 	2026/12/24 15:36:26.517736
++ Revised: 	2026/12/24 16:05:14.162356
 */
 
 //! Your sign-up for one preorder: what came of it, and what you can still do.
@@ -53,6 +53,10 @@ pub fn SignUp(preorder: Preorder, mine: Option<Reservation>, onchanged: EventHan
             }
             let done = ask(backend, id, act).await;
             busy.set(false);
+            if done.is_ok() && matches!(act, Act::Ask(_)) {
+                // now there is something to be told about
+                selkar_notices::ask();
+            }
             note.call(done.as_ref().err().copied());
             onchanged.call(());
         });

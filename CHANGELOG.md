@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:01.176251
-+ Revised: 	2026/12/24 15:15:32.343520
++ Revised: 	2026/12/24 16:05:12.969857
 -->
 
 # Changelog
@@ -15,6 +15,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Added the notification list with its bell, Android pushes, computer notifications, and a choice of which kinds show outside
+  the app.
 - Added the buyer screens: finding preorders, signing up, declining, and following every sign-up.
 - Added the vendor screens: writing preorders, moving them on, sharing out the units, and marking them collected.
 - Added remembering the screen, the search and the filters between runs.

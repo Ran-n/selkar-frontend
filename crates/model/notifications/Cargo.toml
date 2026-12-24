@@ -1,0 +1,26 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/24 15:46:31.989885
+#+ Revised: 	2026/12/24 16:05:16.211117
+# ------------------------------------------------------------------------------
+
+[package]
+name = "selkar-notifications"
+description = "What people are told about, and when to look for more"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+selkar-preorders.workspace = true
+jiff.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

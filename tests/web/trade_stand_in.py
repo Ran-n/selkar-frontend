@@ -2,12 +2,13 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/24 15:15:40.521047
-Revised: 2026/12/24 15:36:30.178614
+Revised: 2026/12/24 16:05:15.886476
 
 The preorders of the stand-in: just enough of the backend's rules (docs/api.md there) to walk through the app.
 """
 
 import itertools
+from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any
 
@@ -31,11 +32,17 @@ def now() -> str:
     return datetime.now(UTC).isoformat().replace("+00:00", "Z")
 
 
+def granted_kind(sign_up: dict) -> str:
+    if not sign_up["granted_quantity"]:
+        return "refused"
+    return "granted" if sign_up["granted_quantity"] == sign_up["requested_quantity"] else "granted_partly"
+
+
 class Trade:
     """Preorders and sign-ups. `shops` belong to the accounts in `stand_in.py`."""
 
-    def __init__(self, shops: dict[int, dict], accounts: dict[str, dict]) -> None:
-        self.shops, self.accounts = shops, accounts
+    def __init__(self, shops: dict[int, dict], accounts: dict[str, dict], tell: Callable[..., None]) -> None:
+        self.shops, self.accounts, self.tell = shops, accounts, tell
         self.preorders: dict[int, dict] = {}
         self.history: dict[int, list[dict]] = {}
         self.sign_ups: dict[int, dict] = {}
@@ -111,12 +118,15 @@ class Trade:
             granted = body["quantity"] if is_late else None
             mine |= {"requested_quantity": body["quantity"], "granted_quantity": granted}
             mine["status"] = "granted" if is_late else "requested"
+            if is_late:
+                self.tell(self.shops[preorder["vendor"]]["account"], "late_priority", preorder["id"])
         elif mine is None:
             return error(404, "not_found")
         elif action == "DELETE reservation":
             mine["status"] = "cancelled_by_buyer"
         elif action == "POST reservation/decline":
             mine["status"] = "declined_by_buyer"
+            self.tell(self.shops[preorder["vendor"]]["account"], "declined", preorder["id"])
         return 200, mine, None
 
     def vendor(self, action: str, preorder: dict, body: dict) -> Answer:
@@ -136,6 +146,9 @@ class Trade:
             preorder["status"] = body["status"]
             change = {"status": body["status"], "note": body["note"] or None, "changed_at": now()}
             self.history[preorder["id"]].append(change)
+            for each in held:
+                if each["status"] == "granted" and body["status"] in ("ordered", "arrived"):
+                    self.tell(each["buyer_account"], body["status"], preorder["id"])
             return 200, self.shown(preorder["id"], preorder["vendor"]), None
         if action == "PUT allocation":
             grants = {each["reservation"]: each["quantity"] for each in body["grants"]}
@@ -144,7 +157,10 @@ class Trade:
             for each in held:
                 each["granted_quantity"] = grants[each["id"]]
                 each["status"] = "granted" if grants[each["id"]] else "refused"
+                self.tell(each["buyer_account"], granted_kind(each), preorder["id"])
         else:
             for number in body["reservations"]:
                 self.sign_ups[number] |= {"status": body["status"], "note": body["note"] or None}
+                if body["status"] != "collected":
+                    self.tell(self.sign_ups[number]["buyer_account"], "sign_up_cancelled", preorder["id"])
         return 200, {"data": []}, None

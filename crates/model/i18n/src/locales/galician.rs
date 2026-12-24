@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:32.977054
-+ Revised: 	2026/12/24 15:36:24.603100
++ Revised: 	2026/12/24 16:57:32.618114
 */
 
 //! Galician.
 
-use crate::{PreorderStrings, SellingStrings, Strings};
+use crate::{KindStrings, NoticeStrings, PreorderStrings, SellingStrings, Strings};
 
 pub(crate) static GALICIAN: Strings = Strings {
     tagline: "Anótate ás reservas e ségueas ata que cheguen.",
@@ -77,6 +77,76 @@ pub(crate) static GALICIAN: Strings = Strings {
     over_stock_refused: "Non quedan tantas unidades.",
     undecided: "Antes tes que decidir sobre todas as reservas.",
     vendor_not_approved: "A túa tenda ten que estar aprobada para facer isto.",
+    notices: NoticeStrings {
+        notices: "Avisos",
+        unread: "Avisos, {0} sen ler",
+        none: "Aínda nada. Aquí verás o que pasa coas túas reservas.",
+        read_all: "Marcar todo como lido",
+        new: "Novo",
+        other: "Pasou algo. Actualiza Selkar para velo.",
+        push_heading: "No móbil e no ordenador",
+        push_hint: "Avísame tamén alí cando… Na lista de avisos queda sempre todo.",
+        granted: KindStrings {
+            said: "{0}: tócanche todas as unidades que pediches",
+            name: "Tócanche todas as túas unidades",
+        },
+        granted_partly: KindStrings {
+            said: "{0}: tócache parte das unidades que pediches",
+            name: "Tócache só parte das túas unidades",
+        },
+        refused: KindStrings {
+            said: "{0}: esta vez non che tocou ningunha",
+            name: "Non che toca ningunha unidade",
+        },
+        sign_up_cancelled: KindStrings {
+            said: "{0}: a tenda cancelou a túa reserva",
+            name: "A tenda cancela a túa reserva",
+        },
+        ordered: KindStrings {
+            said: "{0}: a tenda xa fixo o encargo",
+            name: "A tenda encarga as túas unidades",
+        },
+        arrived: KindStrings {
+            said: "{0}: as túas unidades xa están na tenda",
+            name: "Chegan as túas unidades",
+        },
+        preorder_cancelled: KindStrings {
+            said: "{0}: a tenda cancelou a prevenda",
+            name: "Cancélase unha prevenda na que reservaches",
+        },
+        sign_ups_closed: KindStrings {
+            said: "{0}: pecharon as reservas. Xa podes repartir as unidades",
+            name: "Pechan as reservas",
+        },
+        declined: KindStrings {
+            said: "{0}: alguén renunciou ás súas unidades",
+            name: "Alguén renuncia ás súas unidades",
+        },
+        late_priority: KindStrings {
+            said: "{0}: unha conta prioritaria reservou co prazo pechado",
+            name: "Unha conta prioritaria reserva fóra de prazo",
+        },
+        over_stock: KindStrings {
+            said: "{0}: as contas prioritarias superaron o teu total. Consegue máis unidades",
+            name: "As contas prioritarias superan o teu total",
+        },
+        shop_approved: KindStrings {
+            said: "Aprobaron a túa tenda. Xa podes publicar prevendas",
+            name: "Aproban a túa tenda",
+        },
+        shop_rejected: KindStrings {
+            said: "Non aprobaron a túa tenda. Mira por que",
+            name: "Non aproban a túa tenda",
+        },
+        shop_suspended: KindStrings {
+            said: "Suspenderon a túa tenda",
+            name: "Suspenden a túa tenda",
+        },
+        new_application: KindStrings {
+            said: "Hai unha tenda pendente de aprobación",
+            name: "Unha tenda pide a aprobación",
+        },
+    },
     preorders: PreorderStrings {
         preorders: "Prevendas",
         sign_ups: "Reservas",

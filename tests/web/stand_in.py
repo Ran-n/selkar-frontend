@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/24 14:19:15.605211
-Revised: 2026/12/24 15:15:35.898034
+Revised: 2026/12/24 16:05:15.706609
 
 A stand-in for selkar-backend, in memory: just enough of its API (docs/api.md there) to walk through the app.
 """
@@ -11,6 +11,7 @@ import itertools
 import re
 from typing import Any
 
+from notice_stand_in import Notices
 from trade_stand_in import Trade
 
 Answer = tuple[int, Any, str | None]  # status, body, session cookie to set ("" ends it)
@@ -30,7 +31,8 @@ class StandIn:
         self.sessions: dict[str, str] = {}
         self.shops: dict[int, dict] = {}
         self.numbers = itertools.count(1)
-        self.trade = Trade(self.shops, self.accounts)
+        self.notices = Notices(lambda number: self.trade.shown(number, None))
+        self.trade = Trade(self.shops, self.accounts, self.notices.tell)
 
     def answer(self, route: str, query: dict[str, str], body: dict, session: str) -> Answer:
         """Answers `"METHOD /path"` under /api/v1."""
@@ -48,6 +50,8 @@ class StandIn:
             return 204, None, ""
         if " /admin/" in route:
             return self.admin(route, query, body) if account["is_admin"] else _error(403, "forbidden")
+        if "/me/notifications" in route or "/me/push-" in route:
+            return self.notices.answer(route, body, account["id"])
         if "reservation" in route or "/preorders" in route:
             return self.trade.answer(route, query, body, account)
         return self.own(route, body, account)
@@ -88,6 +92,12 @@ class StandIn:
             self.shops[number] = shop
         elif shop["status"] == "rejected":
             shop["status"] = "pending"
+        else:
+            shop.update(name=body["name"].strip(), description=body["description"].strip())
+            return 200, shop, None
+        for admin in self.accounts.values():
+            if admin["is_admin"]:
+                self.notices.tell(admin["id"], "new_application")
         shop.update(name=body["name"].strip(), description=body["description"].strip())
         return 200, shop, None
 
@@ -100,6 +110,7 @@ class StandIn:
         number = int(re.search(r"\d+", route)[0])
         if "/vendors/" in route:
             self.shops[number].update(status=body["status"], status_note=body["note"] or None)
+            self.notices.tell(self.shops[number]["account"], f"shop_{body['status']}")
             return 200, self.shops[number], None
         account = next(account for account in self.accounts.values() if account["id"] == number)
         account["kind"] = body["kind"]

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 14:19:15.064331
-+ Revised: 	2026/12/24 15:15:33.557852
++ Revised: 	2026/12/24 16:05:14.005684
 */
 
 //! A stand-in server, and a token store in memory.
@@ -106,4 +106,15 @@ pub fn shop(status: &str) -> Value {
     let mut body = contract(include_str!("../../../../../contract/vendor.json"));
     body["status"] = json!(status);
     body
+}
+
+/// A server, and a client without a sign-in.
+pub async fn start() -> (MockServer, Backend) {
+    let server = MockServer::start().await;
+    let backend = app(&server, &Arc::new(Memory::default()));
+    (server, backend)
+}
+
+pub async fn mount(server: &MockServer, mock: MockBuilder, reply: ResponseTemplate) {
+    mock.respond_with(reply).expect(1).mount(server).await;
 }

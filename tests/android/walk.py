@@ -2,12 +2,12 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/24 12:22:22.794160
-Revised: 2026/12/24 15:36:28.849915
+Revised: 2026/12/24 16:57:33.033818
 
 The real Android app on an emulator, light and dark: no server, signing in, and staying signed in when it is closed.
 
 Usage: uv run --no-project --with playwright python tests/android/walk.py emulator-5554 [--shots DIR]
-Build the app first with SELKAR_API_URL=http://127.0.0.1:8768 (docs/development.md). It takes only an emulator, puts
+Build the app first with SELKAR_API_URL=http://127.0.0.1:8768 and any SELKAR_GOOGLE_SERVICES (docs/development.md). It takes only an emulator, puts
 its night mode back and removes the app from it at the end.
 """
 
@@ -40,6 +40,8 @@ PACKAGE = "com.breren.selkar"
 ACTIVITY = f"{PACKAGE}/dev.dioxus.main.MainActivity"
 PORT = 8768
 DEVTOOLS = 9333
+ADB_TIMEOUT = 120  # seconds; installing is the slowest
+NOTIFY = "android.permission.POST_NOTIFICATIONS"
 PIN = "1111"
 UNLOCK_TRIES = 4  # under the five wrong ones that make the phone wait
 EMAIL = "someone@example.org"
@@ -87,7 +89,9 @@ class Phone:
         self.name = name
 
     def adb(self, *arguments: str) -> bytes:
-        done = subprocess.run(["adb", "-s", self.name, *arguments], capture_output=True, check=False)
+        done = subprocess.run(
+            ["adb", "-s", self.name, *arguments], capture_output=True, check=False, timeout=ADB_TIMEOUT
+        )
         if done.returncode:
             _log.warning("adb %s: %s", " ".join(arguments), done.stderr.decode(errors="replace").strip())
         return done.stdout
@@ -149,7 +153,7 @@ class Walk:
     def open(self, wanted: str) -> None:
         """Starts the app from nothing and waits for a text."""
         self.phone.shell(f"am force-stop {PACKAGE}")
-        self.phone.shell(f"am start -W -n {ACTIVITY}")
+        self.phone.shell(f"am start -n {ACTIVITY}")
         self.see(wanted)
 
     def see(self, wanted: str) -> tuple[int, int]:
@@ -177,7 +181,10 @@ class Walk:
 def check(walk: Walk) -> None:
     """No server; signing in; closed and opened again; without a server again; signed out for good."""
     phone = walk.phone
-    phone.shell(f"cmd uimode night {'yes' if walk.scheme == 'dark' else 'no'}; pm clear {PACKAGE}")
+    phone.shell(f"cmd uimode night {'yes' if walk.scheme == 'dark' else 'no'}; am force-stop {PACKAGE}")
+    time.sleep(3)  # Android takes the old task away later, and with it an app started meanwhile
+    phone.shell(f"pm clear {PACKAGE}")
+    time.sleep(3)
     walk.open(SIGNED_OUT)
     with served():
         walk.look("welcome")
@@ -202,6 +209,99 @@ def check(walk: Walk) -> None:
         walk.open(SIGNED_OUT)
 
 
+@contextlib.contextmanager
+def allowed(phone: Phone) -> Iterator[None]:
+    """Android asks whether the app may notify once somebody signs up, and not before; this says yes."""
+    asked = threading.Event()
+    done = threading.Event()
+
+    def answer() -> None:
+        while not done.is_set():
+            if place := phone.place_of("Allow"):
+                phone.shell(f"input tap {place[0]} {place[1]}")
+                asked.set()
+                return
+
+    assert NOTIFY not in phone.shell(f"dumpsys package {PACKAGE} | grep granted=true"), "allowed before asking"
+    answering = threading.Thread(target=answer, daemon=True)
+    answering.start()
+    try:
+        yield
+    finally:
+        done.set()
+        answering.join()
+    assert asked.is_set(), "Android never asked"
+
+
+class Pushes:
+    """Pushes as Google's service hands them over, which only root may, for one account of the stand-in."""
+
+    def __init__(self, walk: Walk, email: str) -> None:
+        self.walk, self.phone, self.notices = walk, walk.phone, Api.stand_in.notices
+        self.account = Api.stand_in.accounts[email]["id"]
+
+    def about(self, title: str) -> dict:
+        """The account's newest entry about that preorder."""
+        mine = (entry for entry in reversed(self.notices.entries) if entry["account"] == self.account)
+        return next(entry for entry in mine if self.notices.whole(entry["preorder"])["title"] == title)
+
+    def send(self, title: str, account: int) -> None:
+        entry = self.about(title)
+        data = {"notification": entry["id"], "account": account, "kind": "arrived", "preorder": entry["preorder"]}
+        data |= {"title": f"'{title}'", "google.message_id": f"m{time.monotonic_ns()}"}
+        extras = " ".join(f"--es {name} {value}" for name, value in data.items())
+        receiver = f"{PACKAGE}/com.google.firebase.iid.FirebaseInstanceIdReceiver"
+        self.phone.shell(f"am broadcast -a com.google.android.c2dm.intent.RECEIVE -n {receiver} {extras}")
+
+    def is_shown(self, title: str) -> bool:
+        return f"{title} has arrived at the shop" in self.phone.shell("dumpsys notification --noredact")
+
+    def arrive(self, title: str) -> None:
+        self.send(title, self.account)
+        wait(lambda: self.is_shown(title), f"a notification about {title}")
+
+    def open(self, title: str) -> None:
+        """Presses it: the app shows that preorder, and the entry is read."""
+        self.phone.shell("cmd statusbar expand-notifications")
+        self.walk.tap(f"{title} has arrived at the shop")
+        self.walk.see(title)
+        self.walk.see("What has happened")
+        wait(lambda: self.about(title)["read_at"], "the entry is read")
+
+
+def push(walk: Walk, number: int) -> None:
+    """With the app closed, in the background, for somebody else, and after signing out."""
+    phone, pushes = walk.phone, Pushes(walk, f"d{number}@example.org")
+    first, second = f"Caixa {number}", f"Outra b{number}@example.org"
+    phone.shell("input keyevent KEYCODE_HOME")
+    wait(lambda: not phone.shell(f"am kill {PACKAGE}; pidof {PACKAGE} || true").strip(), "the app is closed")
+    # the made-up project never gives a token
+    kept = f"/data/data/{PACKAGE}/shared_prefs/pushes.xml"
+    phone.shell(f"sed -i 's#</map>#<string name=\"token\">phone-{number}</string></map>#' {kept}")
+    pushes.arrive(first)
+    phone.shell("cmd statusbar expand-notifications")
+    walk.see(f"{first} has arrived at the shop")
+    walk.look("push")
+    pushes.open(first)
+    walk.look("push-opened")
+    wait(lambda: pushes.notices.phones.get(pushes.account) == f"phone-{number}", "the server has the phone")
+    phone.shell("input keyevent KEYCODE_HOME")
+    preorder = next(each["id"] for each in Api.stand_in.trade.preorders.values() if each["title"] == second)
+    pushes.notices.tell(pushes.account, "arrived", preorder)
+    pushes.arrive(second)
+    pushes.open(second)
+    pushes.arrive(first)
+    pushes.send(second, account=0)
+    walk.tap("Account")
+    walk.tap("Sign out")
+    walk.see(SIGNED_OUT)
+    wait(lambda: not pushes.is_shown(first), "its notifications are gone")
+    pushes.send(first, pushes.account)
+    time.sleep(3)  # nothing says that a push was dropped
+    assert not pushes.is_shown(first), "shown with nobody signed in"
+    assert not pushes.is_shown(second), "shown to somebody else"
+
+
 def follow_a_preorder(phone: Phone, theme: tuple[int, str], shots: Path | None) -> None:
     """The browser's walk through a whole preorder, in the app's own web view, signed out."""
     number, scheme = theme
@@ -218,7 +318,8 @@ def follow_a_preorder(phone: Phone, theme: tuple[int, str], shots: Path | None) 
             walk = walker.Walk(browser.contexts[0].pages[0], ("en-GB", scheme, "android"), shots)
             walk.sign_in(vendor)
             walk.press("shop_tab")
-            trade.trade(walk, url, (number, vendor))
+            with allowed(phone):
+                trade.trade(walk, url, (number, vendor))
     finally:
         phone.adb("forward", "--remove", f"tcp:{DEVTOOLS}")
 
@@ -234,6 +335,8 @@ def main() -> None:
     phone = Phone(args.emulator)
     Api.stand_in.sign_up({"email": EMAIL, "display_name": "Uxia", "password": PASSPHRASE})
     Api.stand_in.sign_up({"email": ADMIN, "display_name": "Admin", "password": walker.PASSWORD})
+    phone.adb("root")  # to hand over a push
+    phone.adb("wait-for-device")
     phone.unlock()
     night = phone.shell("cmd uimode night").rpartition(":")[2].strip()
     try:
@@ -243,6 +346,7 @@ def main() -> None:
             check(Walk(phone, theme[1], args.shots))
             with served():
                 follow_a_preorder(phone, theme, args.shots)
+                push(Walk(phone, theme[1], args.shots), theme[0])
     finally:
         phone.shell(f"cmd uimode night {night}; rm -f /data/local/tmp/selkar.xml")
         phone.adb("reverse", "--remove", f"tcp:{PORT}")

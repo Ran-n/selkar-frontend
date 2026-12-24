@@ -1,14 +1,14 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/24 12:22:00.635144
-#+ Revised: 	2026/12/24 14:19:14.709767
+#+ Revised: 	2026/12/24 16:05:12.879736
 # ------------------------------------------------------------------------------
 
 [alias]
 # The tests under cargo-llvm-cov, failing below the line gate. Some code can't run in them, so the gate leaves it out:
-# the app crate only launches Dioxus, the screens (ui) mostly answer clicks and typing, and the credential stores and
-# Android's bridge need the real system. tests/web and tests/android walk through all of that in the real app.
-coverage = ["llvm-cov", "--locked", "--workspace", "--failure-mode", "all", "--fail-under-lines", "90", "--ignore-filename-regex", "crates.(app|ui|platform.credentials|platform.android).", "--show-missing-lines"]
+# the app crate only launches Dioxus, the screens (ui) mostly answer clicks and typing, and the credential stores,
+# notifications and Android's bridge need the real system. tests/web and tests/android walk through all of that in the real app.
+coverage = ["llvm-cov", "--locked", "--workspace", "--failure-mode", "all", "--fail-under-lines", "90", "--ignore-filename-regex", "crates.(app|ui|platform.credentials|platform.android|platform.notices.src.(computer|android|web)).", "--show-missing-lines"]
 
 # Android linkers for dx on Windows: dx 0.7.10 passes Windows paths in an argument file clang misreads, so these
 # wrappers fix the file first (packaging/android/ndk_link.py). On another host set CARGO_TARGET_<TRIPLE>_LINKER to the

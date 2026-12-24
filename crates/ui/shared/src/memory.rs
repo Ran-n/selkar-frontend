@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:38.273875
-+ Revised: 	2026/12/24 15:36:27.135617
++ Revised: 	2026/12/24 16:05:14.587255
 */
 
 //! What the person chose, kept between runs: filters, searches and the screen they were on. The page's own storage holds
@@ -49,29 +49,31 @@ pub fn use_memory(given: Option<Kept>) -> Memory {
 /// A choice that is the same at the next start. `name` names it, and `default` holds until one is made. Each account on
 /// a device has its own.
 pub fn use_remembered(name: &'static str, default: &'static str) -> Signal<String> {
-    let mut memory = use_context::<Memory>();
-    let account = use_account().map(|account| account.id);
-    let key = use_hook(|| CopyValue::new(format!("{}.{name}", account.unwrap_or_default())));
+    let memory = use_context::<Memory>();
+    let account = use_account().map(|account| account.id).unwrap_or_default();
     let value = use_signal(|| {
         let kept = memory.0.peek();
-        let kept = kept.as_ref().and_then(|kept| kept.get(&*key.read()));
+        let kept = kept.as_ref().and_then(|kept| kept.get(&format!("{account}.{name}")));
         kept.cloned().unwrap_or_else(|| default.to_owned())
     });
-    use_effect(move || {
-        let now = value();
-        let before = memory
-            .0
-            .peek()
-            .as_ref()
-            .and_then(|kept| kept.get(&*key.read()).cloned());
-        if before.unwrap_or_else(|| default.to_owned()) == now {
+    let keep = use_keep();
+    use_effect(move || keep.call((name, default, value())));
+    value
+}
+
+/// Keeps a choice from another screen than its own: its name, its default and the new value.
+pub fn use_keep() -> Callback<(&'static str, &'static str, String)> {
+    let mut memory = use_context::<Memory>();
+    let account = use_account().map(|account| account.id).unwrap_or_default();
+    use_callback(move |(name, default, now): (&'static str, &'static str, String)| {
+        let key = format!("{account}.{name}");
+        let mut kept = memory.0.peek().clone().unwrap_or_default();
+        if kept.get(&key).map_or(default, String::as_str) == now {
             return;
         }
-        let mut kept = memory.0.peek().clone().unwrap_or_default();
-        kept.insert(key.read().clone(), now);
+        kept.insert(key, now);
         let text = serde_json::json!(serde_json::json!(kept).to_string());
         memory.0.set(Some(kept));
         document::eval(&format!("localStorage.setItem('selkar', {text});"));
-    });
-    value
+    })
 }

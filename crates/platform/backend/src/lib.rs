@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:33.285346
-+ Revised: 	2026/12/24 15:15:33.285346
++ Revised: 	2026/12/24 16:05:13.758188
 */
 
 //! Selkar's server over HTTP. Every request ends within [`TIMEOUT`]. It also keeps the sign-in: apps send a token from
@@ -10,6 +10,7 @@
 mod accounts;
 mod address;
 mod keep;
+mod notifications;
 mod preorders;
 mod reservations;
 mod vendors;

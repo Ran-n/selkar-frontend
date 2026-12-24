@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/24 15:15:40.565782
-Revised: 2026/12/24 15:15:40.565782
+Revised: 2026/12/24 16:05:15.979698
 
 Someone walking through the app in one language, theme and size.
 """
@@ -34,6 +34,9 @@ TEXTS = {
         "collect": "Mark as collected", "collected": "Collected: 2", "all": "Select all", "finished": "Finished",
         "cancel_some": "Cancel with a note", "buyers_note": "Note for the buyers (optional)",
         "you_got": "You got 2 of 2", "decline": "Decline", "declined": "Declined", "back": "Back",
+        "bell": "Notifications", "bell_4": "Notifications, 4 unread", "bell_3": "Notifications, 3 unread",
+        "has_arrived": "{} has arrived at the shop", "read_all": "Mark all as read",
+        "outside": "On your phone and computer", "arrive_switch": "Your units arrive",
         "too_late": "Sign-ups are closed.", "says": "The shop says: Non chega",
     },
     "gl-ES": {
@@ -57,6 +60,9 @@ TEXTS = {
         "collect": "Marcar como recollidas", "collected": "Recollidas: 2", "all": "Seleccionar todas",
         "finished": "Rematada", "cancel_some": "Cancelar cunha nota",
         "buyers_note": "Nota para quen reservou (opcional)", "you_got": "Tocáronche 2 de 2", "decline": "Renunciar",
+        "bell": "Avisos", "bell_4": "Avisos, 4 sen ler", "bell_3": "Avisos, 3 sen ler",
+        "has_arrived": "{}: as túas unidades xa están na tenda", "read_all": "Marcar todo como lido",
+        "outside": "No móbil e no ordenador", "arrive_switch": "Chegan as túas unidades",
         "declined": "Renunciada", "back": "Volver", "too_late": "As reservas están pechadas.",
         "says": "A tenda di: Non chega",
     },

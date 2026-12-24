@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:35.216718
-+ Revised: 	2026/12/24 15:36:27.663801
++ Revised: 	2026/12/24 16:05:14.881537
 */
 
 //! Which screen the shell shows, and what is on it. The clicks and the typing are tested in a real browser (tests/web).
@@ -15,6 +15,7 @@ use dioxus::prelude::*;
 use selkar_accounts::{StoreFailure, TokenStore};
 use selkar_backend_client::Backend;
 use selkar_i18n::Strings;
+use selkar_notifications::NotificationKind;
 use selkar_ui_workspace::{ShellProps, ShellWith};
 use serde_json::{Value, json};
 use wiremock::matchers::path;
@@ -161,6 +162,29 @@ async fn preorders_and_sign_ups_are_listed_with_their_standing() {
     })
     .await;
     assert!(html.contains(texts().preorders.open), "{html}");
+}
+
+#[tokio::test]
+async fn the_bell_counts_and_the_list_says_what_happened() {
+    let server = server(buyer(), None).await;
+    for (route, file) in [
+        (
+            "/api/v1/me/notifications",
+            include_str!("../../../../../contract/notifications.json"),
+        ),
+        (
+            "/api/v1/me/notifications/unread",
+            include_str!("../../../../../contract/notifications-unread.json"),
+        ),
+    ] {
+        let reply = ResponseTemplate::new(200).set_body_raw(file, "application/json");
+        Mock::given(path(route)).respond_with(reply).mount(&server).await;
+    }
+    let html = room_with("notices", (server.uri(), Some("t0ken")), |texts| texts.notices.read_all).await;
+    let said = texts().notices.said(NotificationKind::PreorderCancelled, "Caixa");
+    assert!(html.contains(&said), "{html}");
+    let bell = selkar_i18n::fill(texts().notices.unread, &["1"]);
+    assert!(html.contains(&bell), "{html}");
 }
 
 fn buyer() -> Value {
