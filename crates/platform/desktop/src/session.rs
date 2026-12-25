@@ -1,13 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 23:39:48.291257
-+ Revised: 	2026/12/24 23:39:48.291257
++ Revised: 	2026/12/25 00:19:32.844622
 */
 
 //! Whether this process runs as the person whose desktop it is on. An administrator's run may not: Windows asks for an
 //! administrator's password where the person isn't one, and the run is then that administrator's.
 
-/// Whether the process's account is the one signed in to this session. `true` when Windows can't say, which is logged.
+/// Whether the process's account is the one signed in to this session. `false` when Windows can't say, which is logged: an
+/// app that stays closed is a smaller harm than one opened as an administrator.
 #[must_use]
 pub fn is_session_user() -> bool {
     imp::is_session_user()
@@ -27,7 +28,7 @@ mod imp {
             Ok(session) => session,
             Err(error) => {
                 tracing::warn!(target: "selkar::update", %error, "whose session this is couldn't be told");
-                return true;
+                return false;
             }
         };
         // Windows sets both for every process, from its account

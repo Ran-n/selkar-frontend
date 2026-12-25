@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:22:28.139619
-+ Revised: 	2026/12/24 23:39:46.966955
++ Revised: 	2026/12/25 00:19:33.037841
 */
 
 //! What the app uses: this copy's own way to update, from the check to the restart. A copy the installer put in place
@@ -159,7 +159,8 @@ impl Updater {
         launch_detached(&self.program, &[])
     }
 
-    /// The installer an earlier run started on its way out, when it stopped before it finished. Told once.
+    /// The installer an earlier run started on its way out, when it stopped before it finished. Told once. It may
+    /// wait for a setup in its last moments.
     #[must_use]
     pub fn stopped_setup(&self) -> Option<PendingSetup> {
         let home = self.program.parent().unwrap_or_else(|| Path::new(""));

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:22:45.860805
-+ Revised: 	2026/12/24 20:53:39.026704
++ Revised: 	2026/12/25 00:19:33.225491
 */
 
 //! The updater at work: when it checks, what it found, and the way from the offer to the restart. The checks and the
@@ -76,6 +76,7 @@ const TICK: Duration = Duration::from_secs(30);
 /// Starts the updater: call it once, at the app's root.
 pub fn use_updates() {
     let updates = use_context_provider(Updates::begin);
+    use_hook(|| updates.tell_stopped());
     use_future(move || async move {
         while tick().await {
             if updates.is_due(now_unix()) {
@@ -108,7 +109,6 @@ impl Updates {
         let mut memory = Memory::read();
         let is_new = memory.runs(updater.version());
         memory.save();
-        let stopped = updater.stopped_setup().map(Note::Stopped);
         let tidier = updater.clone();
         if let Err(err) = named("selkar-update-tidy").spawn(move || tidier.tidy()) {
             tracing::warn!(%err, "nothing tidied");
@@ -120,11 +120,26 @@ impl Updates {
             stage: Signal::new(Stage::Idle),
             found: Signal::new(None),
             trouble: Signal::new(None),
-            note: Signal::new(stopped.or(is_new.then_some(Note::Updated))),
+            note: Signal::new(is_new.then_some(Note::Updated)),
             hidden: Signal::new(None),
             failed_at: Signal::new(None),
             started_at: now_unix(),
         }
+    }
+
+    /// Says so when the setup an earlier run started has stopped. A setup in its last moments is waited for, on a thread.
+    fn tell_stopped(mut self) {
+        let updater = self.updater.peek().clone();
+        spawn_forever(async move {
+            let (done, stopped) = oneshot::channel();
+            // nobody waits for it once the app closes
+            let started = named("selkar-update-stopped").spawn(move || drop(done.send(updater.stopped_setup())));
+            if let Err(err) = started {
+                tracing::error!(%err, "whether a setup stopped can't be asked");
+            } else if let Ok(Some(setup)) = stopped.await {
+                self.note.set(Some(Note::Stopped(setup)));
+            }
+        });
     }
 
     /// Whether this copy updates itself.

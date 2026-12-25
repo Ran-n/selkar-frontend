@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/22 19:11:59.586883
-+ Revised: 	2026/12/24 23:39:45.802649
++ Revised: 	2026/12/25 00:19:32.943300
 */
 
 //! The helper's setup branch: a verified setup is copied beside the program, checked there, and
@@ -81,6 +81,18 @@ fn all_that_an_administrator_writes_is_beside_the_program() {
     let started = world.program.with_file_name(ADMIN_PID);
     assert_eq!(std::fs::read_to_string(started).unwrap(), "4242");
     assert_eq!(std::fs::read_dir(&world.folder).unwrap().count(), before);
+}
+
+#[test]
+#[cfg(windows)]
+fn a_second_setup_is_refused_while_one_is_at_work() {
+    let world = world(SETUP_BYTES);
+    sign_setup(&world, SETUP_BYTES, "0.2.0");
+    let started = world.program.with_file_name(ADMIN_PID);
+    std::fs::write(&started, std::process::id().to_string()).unwrap();
+    assert_eq!(world.run(&Fake::absent(), &world.trusted()), HelperExit::Failed);
+    assert_refused_without_running(&world, "setup");
+    assert!(started.exists(), "the first one's process id stays");
 }
 
 #[test]

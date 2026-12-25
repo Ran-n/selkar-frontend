@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 17:33:59.066507
-Revised: 2026/12/24 23:39:48.120691
+Revised: 2026/12/25 00:19:33.289072
 
 Try the Windows installer as a person would, silently, for one user and for all of them: into a folder that holds their
 own files, over itself, and new with the desktop shortcut. It checks the program, its record among the installed apps,
@@ -147,6 +147,15 @@ def check_their_files_stay(setup: Path) -> None:
         need(all(path.is_file() for path in theirs), "files of theirs were deleted")
 
 
+def check_deletes_only_at_home(setup: Path, folder: Path) -> None:
+    """An administrator's setup is told to delete a note outside the program's folder, and doesn't."""
+    note = SCRATCH / "somebody's file.txt"
+    note.parent.mkdir(parents=True, exist_ok=True)
+    note.write_text("kept", encoding="utf-8")
+    run_setup(setup, f"/DIR={folder}", f"/PENDING={note}", "/REOPEN=no", *ALL_USERS.flags)
+    need(note.is_file(), "an administrator's setup deleted a file outside the program's folder")
+
+
 def check_for(mode: Mode, setup: Path, folder: Path, version: str) -> None:
     """A new installation, one over itself that isn't told the mode, and its end."""
     for flags in (mode.flags, ()):
@@ -156,6 +165,8 @@ def check_for(mode: Mode, setup: Path, folder: Path, version: str) -> None:
     if mode is ONE_USER:  # the other folder is an administrator's
         for name in LEFT_BY_UPDATES:
             (folder / name).write_text("left", encoding="utf-8")
+    else:
+        check_deletes_only_at_home(setup, folder)
     uninstall(folder, mode)
 
 

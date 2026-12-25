@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/21 17:10:49.010956
-+ Revised: 	2026/12/24 23:39:46.636387
++ Revised: 	2026/12/25 00:19:33.007544
 */
 
 //! An installed copy updates through its installer, so the shortcuts, the uninstaller and the
@@ -97,8 +97,8 @@ pub const ADMIN_PID: &str = "selkar-setup.pid";
 /// leaves it: it is read and deleted at the next start.
 pub const PENDING_NOTE: &str = "selkar-setup-pending.txt";
 
-/// What the note says: which version the setup was installing, its release page, its log, and the
-/// setup's process id once it has started (a fourth line, written after the start).
+/// What the note says: which version the setup was installing, its release page, its log, the folder of the copy it
+/// updates, and the setup's process id once it has started (a fifth line, written after the start).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PendingSetup {
     /// The version the setup is installing.
@@ -107,15 +107,23 @@ pub struct PendingSetup {
     pub page: String,
     /// Where the setup writes its log.
     pub log: PathBuf,
+    /// The folder of the copy it updates: all of a person's copies share the folder the note is in.
+    pub home: PathBuf,
     /// The setup's process id, once it has started.
     pub pid: Option<u32>,
 }
 
 impl PendingSetup {
-    /// One line each: version, page, log, and the process id when there is one.
+    /// One line each: version, page, log, folder, and the process id when there is one.
     #[must_use]
     pub fn to_text(&self) -> String {
-        let mut text = format!("{}\n{}\n{}\n", self.version, self.page, self.log.display());
+        let mut text = format!(
+            "{}\n{}\n{}\n{}\n",
+            self.version,
+            self.page,
+            self.log.display(),
+            self.home.display()
+        );
         if let Some(pid) = self.pid {
             text.push_str(&pid.to_string());
             text.push('\n');
@@ -128,13 +136,15 @@ impl PendingSetup {
         let mut lines = text.lines().map(str::trim);
         let version = Version::parse(lines.next()?).ok()?;
         let page = lines.next().filter(|page| page.starts_with("https://"))?.to_owned();
-        let log = PathBuf::from(lines.next().filter(|log| !log.is_empty())?);
+        let mut path = || lines.next().filter(|path| !path.is_empty()).map(PathBuf::from);
+        let (log, home) = (path()?, path()?);
         // A process id that doesn't read as a number is no id at all; the rest of the note still counts.
         let pid = lines.next().and_then(|line| line.parse().ok());
         Some(Self {
             version,
             page,
             log,
+            home,
             pid,
         })
     }
@@ -201,6 +211,7 @@ mod tests {
             version: Version::parse("1.2.0").unwrap(),
             page: "https://github.com/Ran-n/selkar-frontend/releases/tag/v1.2.0".to_owned(),
             log: PathBuf::from(r"C:\cache\updates\selkar-update-setup-1.2.0.log"),
+            home: PathBuf::from(r"C:\Program Files\Selkar"),
             pid: None,
         };
         assert_eq!(PendingSetup::parse(&note.to_text()), Some(note.clone()));
@@ -220,9 +231,10 @@ mod tests {
         for text in [
             "",
             "1.2.0",
-            "not a version\nhttps://x\nlog",
-            "1.2.0\nhttp://plain\nlog",
+            "not a version\nhttps://x\nlog\nhome",
+            "1.2.0\nhttp://plain\nlog\nhome",
             "1.2.0\nhttps://x\n",
+            "1.2.0\nhttps://x\nlog\n",
         ] {
             assert_eq!(PendingSetup::parse(text), None, "{text:?}");
         }

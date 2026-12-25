@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/09 17:10:25.711861
-+ Revised: 	2026/12/24 23:39:47.874542
++ Revised: 	2026/12/25 00:19:33.197083
 */
 
 //! Keeping the system's installed-app record at the running version after an in-app update,
@@ -157,7 +157,7 @@ pub fn is_behind_its_program(
 }
 
 /// Equal ignoring case and trailing separators (Windows paths).
-fn same_folder(a: &Path, b: &Path) -> bool {
+pub(crate) fn same_folder(a: &Path, b: &Path) -> bool {
     let normal = |path: &Path| {
         path.to_string_lossy()
             .trim_end_matches(['\\', '/'])

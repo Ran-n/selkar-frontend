@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/22 19:11:57.804155
-+ Revised: 	2026/12/24 23:39:45.589970
++ Revised: 	2026/12/25 00:19:32.909743
 */
 
 //! The setup branch of the administrator's run. A setup's checked bytes are written into the program's folder (an
@@ -12,6 +12,7 @@
 use semver::Version;
 
 use super::{HelperPorts, Refusal, Scene, discard, home, write_checked};
+use crate::install::at_work::admin_setup_running;
 use crate::install::reason::HelperReason;
 use crate::install::{ADMIN_LOG, ADMIN_PID, RunningCopy, SetupRun, staged_setup_name};
 use crate::registration::InstalledFor;
@@ -20,10 +21,17 @@ use crate::registration::InstalledFor;
 /// doesn't start is removed, so nothing is left to run later.
 pub fn start_setup(bytes: &[u8], scene: &Scene, ports: &HelperPorts, version: &Version) -> Result<(), Refusal> {
     let folder = home(scene);
+    let started = folder.join(ADMIN_PID);
+    // as when a second open copy updates too: the first one's files, its temporary folder among them, are in use
+    if admin_setup_running(&started) {
+        return Err(Refusal::new(
+            HelperReason::Setup,
+            "another setup is at work in this folder",
+        ));
+    }
     let copy = folder.join(staged_setup_name(version));
     write_checked(&copy, bytes)
         .map_err(|error| Refusal::new(HelperReason::Setup, format!("the setup couldn't be written: {error}")))?;
-    let started = folder.join(ADMIN_PID);
     let run = SetupRun {
         folder,
         log: &folder.join(ADMIN_LOG),

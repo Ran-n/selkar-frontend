@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:21:53.687245
-+ Revised: 	2026/12/24 20:52:53.204094
++ Revised: 	2026/12/25 00:19:32.731738
 */
 
 //! The desktop's start and end: the window, and the updater's last step once it has closed.
@@ -52,7 +52,7 @@ fn open() {
         return;
     }
     // held until the process ends: the installer waits for it, and never replaces a running copy
-    let _mark = RunningMark::hold().inspect_err(|err| tracing::warn!(%err, "the installer can't see this copy"));
+    let _mark = RunningMark::hold();
     selkar_ui_updates::close_with(|| dioxus::desktop::window().close());
     let background = background();
     let config = Config::new()

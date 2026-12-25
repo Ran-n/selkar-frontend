@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/22 18:35:20.153709
-+ Revised: 	2026/12/24 23:39:47.175170
++ Revised: 	2026/12/25 00:19:33.071667
 */
 
 //! An installed copy updates through its installer, so the shortcuts, the uninstaller and the
@@ -28,7 +28,7 @@ use selkar_desktop::{copy_fresh, create_fresh, launch_detached_pid, run_elevated
 use semver::Version;
 
 pub use note::failed_setup;
-use note::{discard_note, note_pid};
+use note::{discard_note, note_pid, write_note};
 
 mod note;
 
@@ -95,31 +95,32 @@ impl RunSetup {
         self.kept.lock().unwrap_or_else(PoisonError::into_inner).clone()
     }
 
-    /// Starts a setup with `run`, its note written before it, and the note removed again if it never starts.
-    fn start(
-        &self,
-        kept: &Kept,
-        run: impl FnOnce(&Path, &PendingSetup) -> Result<(), InstallError>,
-    ) -> Result<(), InstallError> {
-        let note = self.updates.join(PENDING_NOTE);
-        let pending = self.pending(kept);
-        tracing::info!(target: LOG, "starting the installer for {}", kept.version);
-        create_fresh(&note)
-            .and_then(|mut file| file.write_all(pending.to_text().as_bytes()))
-            .map_err(failed)
-            .and_then(|()| run(&note, &pending))
-            .inspect_err(|_| discard_note(&note))
+    /// Has the administrator's run start everyone's setup, which then waits for this copy to end. The note is written only
+    /// once it has started: an app closed while Windows is still asking must not leave one behind. Without the note only
+    /// the word of a setup that stops is lost, so a failure to write it is logged.
+    fn start_as_administrator(&self, setup: &Kept) -> Result<(), InstallError> {
+        tracing::info!(target: LOG, "asking for administrator rights to install {}", setup.version);
+        run_elevated_replace(&self.program, setup, &self.elevate)?;
+        if let Err(error) = write_note(&self.updates.join(PENDING_NOTE), &self.pending(setup)) {
+            tracing::warn!(target: LOG, "the installer's start couldn't be noted: {error}");
+        }
+        Ok(())
     }
 
-    /// Starts one's own kept setup, checked again first: the folder is the person's.
+    /// Starts one's own kept setup, checked again first: the folder is the person's. Its note is written before it, and
+    /// removed again if it never starts.
     fn start_kept(&self) -> Result<(), InstallError> {
         let kept = self
             .kept()
             .ok_or_else(|| InstallError::Replace("no setup is kept".to_owned()))?;
         copy_has_hash(&kept.path, &kept.blake3).map_err(failed)?;
-        self.start(&kept, |note, pending| {
-            self.launch(&kept.path, note, pending).map_err(failed)
-        })
+        let note = self.updates.join(PENDING_NOTE);
+        let pending = self.pending(&kept);
+        tracing::info!(target: LOG, "starting the installer for {}", kept.version);
+        write_note(&note, &pending)
+            .and_then(|()| self.launch(&kept.path, &note, &pending))
+            .inspect_err(|_| discard_note(&note))
+            .map_err(failed)
     }
 
     /// What the note says of the kept setup before it runs.
@@ -131,6 +132,7 @@ impl RunSetup {
                 InstalledFor::OneUser => self.updates.join(setup_log_name(&kept.version)),
                 InstalledFor::AllUsers => self.folder().join(ADMIN_LOG),
             },
+            home: self.folder().to_owned(),
             pid: None,
         }
     }
@@ -156,8 +158,7 @@ impl RunSetup {
         let pending = self.pending(&kept);
         let said = create_fresh(&pending.log)
             .and_then(|mut file| writeln!(file, "The installer could not be started: {error}"))
-            .and_then(|()| create_fresh(&self.updates.join(PENDING_NOTE)))
-            .and_then(|mut file| file.write_all(pending.to_text().as_bytes()));
+            .and_then(|()| write_note(&self.updates.join(PENDING_NOTE), &pending));
         if let Err(error) = said {
             tracing::warn!(target: LOG, "the failed start couldn't be noted: {error}");
         }
@@ -182,7 +183,7 @@ impl Replacer for RunSetup {
             page: page.to_owned(),
         };
         if self.installed_for == InstalledFor::AllUsers {
-            return self.start(&kept, |_, _| run_elevated_replace(&self.program, &kept, &self.elevate));
+            return self.start_as_administrator(&kept);
         }
         *self.kept.lock().unwrap_or_else(PoisonError::into_inner) = Some(kept);
         tracing::info!(target: LOG, "installer kept for the restart: {version}");

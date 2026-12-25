@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 09:24:06.552735
-+ Revised: 	2026/12/24 23:39:46.023853
++ Revised: 	2026/12/25 00:19:32.977427
 */
 
 //! Which files the administrator's copy will read: an ordinary file named with the download prefix,
@@ -9,10 +9,10 @@
 //! from being led elsewhere through a link; the signature and the hash are what make a file trusted.
 
 use std::fs::Metadata;
-use std::io::{self, Read};
+use std::io;
 use std::path::{Path, PathBuf};
 
-use selkar_desktop::sibling;
+use selkar_desktop::{read_plain, sibling};
 
 use crate::install::DOWNLOAD_PREFIX;
 
@@ -58,15 +58,9 @@ fn read_capped(path: &Path, folder: &Path, limit: u64) -> io::Result<String> {
 }
 
 fn read_bytes(path: &Path, folder: &Path, limit: u64) -> io::Result<Vec<u8>> {
-    let path = vet_plain_file(path, folder)?;
-    // Read through one handle and never past the limit: the folder is the user's, so the file can
-    // grow between a size check and the read.
-    let mut bytes = Vec::new();
-    std::fs::File::open(path)?.take(limit + 1).read_to_end(&mut bytes)?;
-    if bytes.len() as u64 > limit {
-        return Err(refuse("the file is too large"));
-    }
-    Ok(bytes)
+    // The folder is the person's and can change between the check of the path and the read, so the read checks the file
+    // it opened again, and never goes past the limit.
+    read_plain(&vet_plain_file(path, folder)?, limit)
 }
 
 /// Checks a path is an ordinary file whose canonical parent is the canonical folder.

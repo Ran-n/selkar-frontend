@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 07:48:25.432297
-+ Revised: 	2026/12/24 23:39:44.980464
++ Revised: 	2026/12/25 00:19:32.817563
 */
 
 //! Named mutexes that mark the app as running, for the installer: Uninstall checks for the one
@@ -39,68 +39,62 @@ pub struct RunningMark {
 }
 
 impl RunningMark {
-    /// Creates (or opens) the plain mutex and the one named after this program's folder. A folder
-    /// that can't be told is logged; the plain mark still holds.
-    ///
-    /// # Errors
-    /// When the plain running mark cannot be created on Windows; other systems never fail here.
-    pub fn hold() -> std::io::Result<RunningMark> {
-        let mut names = vec![RUNNING_MUTEX.to_owned()];
-        match std::env::current_exe() {
-            Ok(program) => names.extend(program.parent().map(folder_mutex_name)),
-            Err(error) => {
-                tracing::warn!(target: "selkar::desktop", %error, "the program's folder is unknown; only the plain running mark is held");
-            }
-        }
+    /// Creates (or opens) the plain mutex and those named after this program's folder. Each stands alone: one that can't
+    /// be held is logged, and the app runs on.
+    #[must_use]
+    pub fn hold() -> RunningMark {
         #[cfg(windows)]
         {
-            let mut handles = vec![create_mutex(RUNNING_MUTEX)?];
-            for name in &names[1..] {
-                handles.extend(folder_mark(name, create_mutex));
-                handles.extend(folder_mark(&format!(r"Global\{name}"), create_shared_mutex));
+            RunningMark {
+                _handles: names().iter().filter_map(|name| mark(name)).collect(),
             }
-            Ok(RunningMark { _handles: handles })
         }
         #[cfg(not(windows))]
         {
-            drop(names);
-            Ok(RunningMark {})
+            RunningMark {}
         }
     }
 }
 
-/// The folder's mark, which this version's uninstaller checks. Without it (a name past the
-/// system's length limit) the plain mark still says "running" to older ones: logged, not fatal.
+/// Every name this copy holds.
 #[cfg(windows)]
-fn folder_mark(name: &str, create: fn(&str) -> std::io::Result<isize>) -> Option<isize> {
-    create(name)
-        .inspect_err(
-            |error| tracing::warn!(target: "selkar::desktop", %error, "the folder's running mark couldn't be made"),
-        )
+fn names() -> Vec<String> {
+    let mut names = vec![RUNNING_MUTEX.to_owned()];
+    match std::env::current_exe() {
+        Ok(program) => {
+            let folder = program.parent().map(folder_mutex_name);
+            names.extend(folder.into_iter().flat_map(|name| [format!(r"Global\{name}"), name]));
+        }
+        Err(error) => {
+            tracing::warn!(target: "selkar::desktop", %error, "the program's folder is unknown; only the plain running mark is held");
+        }
+    }
+    names
+}
+
+/// One mark. It can fail for a name past the system's length limit, or one that another account holds and closed to
+/// everybody: the installer may then not see this copy, which is logged.
+#[cfg(windows)]
+fn mark(name: &str) -> Option<isize> {
+    create_shared_mutex(name)
+        .inspect_err(|error| tracing::warn!(target: "selkar::desktop", %error, "a running mark couldn't be held"))
         .ok()
 }
 
-#[cfg(windows)]
-fn create_mutex(name: &str) -> std::io::Result<isize> {
-    let wide: Vec<u16> = name.encode_utf16().chain(Some(0)).collect();
-    #[expect(unsafe_code, reason = "one reviewed Win32 call; see SAFETY")]
-    // SAFETY: a null-terminated name and no security attributes; nothing of ours is kept.
-    let handle = unsafe { windows_sys::Win32::System::Threading::CreateMutexW(std::ptr::null(), 0, wide.as_ptr()) };
-    if handle.is_null() {
-        return Err(std::io::Error::last_os_error());
-    }
-    Ok(handle as isize)
-}
-
-/// Who may see a mutex of the whole computer: everybody may look (`SYNCHRONIZE`), administrators and the system anything.
+/// Who may see a mark: everybody may look (`SYNCHRONIZE`), administrators and the system anything.
 #[cfg(windows)]
 const EVERYBODY_LOOKS: &str = "D:(A;;0x100000;;;WD)(A;;GA;;;BA)(A;;GA;;;SY)";
 
-/// A mutex that other people's sessions see too. Asking only to look, so a copy that another account opened first is
-/// no obstacle.
+/// Creates a mark, or opens the one another copy holds. Asking only to look, so a copy that another account, or an
+/// administrator, opened first is no obstacle.
+#[cfg(windows)]
+fn create_shared_mutex(name: &str) -> std::io::Result<isize> {
+    create_mutex_for(name, EVERYBODY_LOOKS)
+}
+
 #[cfg(windows)]
 #[expect(unsafe_code, reason = "three reviewed Win32 calls; see the SAFETY comments")]
-fn create_shared_mutex(name: &str) -> std::io::Result<isize> {
+fn create_mutex_for(name: &str, rights: &str) -> std::io::Result<isize> {
     use std::ptr::{from_ref, null_mut};
     use windows_sys::Win32::Foundation::LocalFree;
     use windows_sys::Win32::Security::Authorization::{
@@ -109,7 +103,7 @@ fn create_shared_mutex(name: &str) -> std::io::Result<isize> {
     use windows_sys::Win32::Security::SECURITY_ATTRIBUTES;
     use windows_sys::Win32::System::Threading::CreateMutexExW;
     const SYNCHRONIZE: u32 = 0x0010_0000;
-    let [name, rights] = [name, EVERYBODY_LOOKS].map(|text| crate::shell::wide(text.as_ref()));
+    let [name, rights] = [name, rights].map(|text| crate::shell::wide(text.as_ref()));
     let mut descriptor = null_mut();
     // SAFETY: a null-terminated text, and an output pointer of ours that receives a block to free below.
     let read = unsafe {
@@ -150,6 +144,23 @@ mod tests {
         let name = format!(r"Global\selkar-test-{}", std::process::id());
         create_shared_mutex(&name).expect("the first copy");
         create_shared_mutex(&name).expect("a second one, which may only look");
+    }
+
+    /// Another account can hold the name and let nobody near it: the app starts all the same.
+    #[cfg(windows)]
+    #[test]
+    fn a_mark_nobody_may_open_is_done_without() {
+        let name = format!(r"Global\selkar-test-closed-{}", std::process::id());
+        create_mutex_for(&name, "D:").expect("the mark closed to everybody");
+        assert!(mark(&name).is_none(), "closed to this copy too");
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_copy_is_marked_for_its_session_and_for_the_whole_computer() {
+        let names = names();
+        assert_eq!(names[0], RUNNING_MUTEX);
+        assert_eq!(names[1], format!(r"Global\{}", names[2]));
     }
 
     #[test]

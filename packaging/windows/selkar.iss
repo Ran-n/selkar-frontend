@@ -1,7 +1,7 @@
 ﻿; ------------------------------------------------------------------------------
 ;+ Authors: 	Ran# <ran.hash@proton.me>
 ;+ Created: 	2026/12/02 09:11:29.644537
-;+ Revised: 	2026/12/24 23:39:48.039246
+;+ Revised: 	2026/12/25 00:19:33.255763
 ; ------------------------------------------------------------------------------
 
 ; Selkar's installer: for all users, into Program Files with administrator rights. The dialog, or /CURRENTUSER, installs
@@ -190,6 +190,22 @@ begin
   Result := ExpandConstant('{param:' + Name + '|}');
 end;
 
+// The note goes only when the install finished: a failed or stopped update leaves it for the app. Setup run by an
+// administrator only deletes one in the program's own folder: anywhere else, another program could make a link that
+// leads the delete astray. The app clears a note of its own by itself.
+procedure DeleteNote();
+var
+  Note: String;
+begin
+  Note := SwitchValue('PENDING');
+  if (Note = '') or not FileExists(Note) then
+    Exit;
+  if IsAdmin and (CompareText(ExtractFileDir(Note), RemoveBackslashUnlessRoot(ExpandConstant('{app}'))) <> 0) then
+    Log('The update''s note is outside the program''s folder, so it stays for the app: ' + Note)
+  else if not DeleteFile(Note) then
+    Log('The update''s note could not be deleted: ' + Note);
+end;
+
 // Setup closes a running copy itself (CloseApplications), but a copy closing to update is waited for:
 // it ends on its own and keeps its last settings. Past the wait, Setup stops before changing anything.
 function PrepareToInstall(var NeedsRestart: Boolean): String;
@@ -214,8 +230,6 @@ begin
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
-var
-  Note: String;
 begin
   if CurStep = ssPostInstall then
   begin
@@ -223,12 +237,7 @@ begin
     MatchShortcutName(ExpandConstant('{autodesktop}'));
   end
   else if CurStep = ssDone then
-  begin
-    // The note goes only when the install finished: a failed or stopped update leaves it for the app.
-    Note := SwitchValue('PENDING');
-    if (Note <> '') and FileExists(Note) and not DeleteFile(Note) then
-      Log('The update''s note could not be deleted: ' + Note);
-  end;
+    DeleteNote();
 end;
 
 // After the app's own update, finished or not, the app comes back on its own, as a window. Nothing reopens after a plain install or reinstall. A copy still running (Setup stopped before

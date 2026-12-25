@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:21:59.074205
-+ Revised: 	2026/12/24 23:39:44.874728
++ Revised: 	2026/12/25 00:19:32.762927
 */
 
 //! What the updater needs from the desktop: replacing the running program, starting a program that outlives this one or runs as an administrator,
@@ -13,6 +13,7 @@ mod launch;
 mod leftovers;
 mod offer_page;
 mod open;
+mod plain;
 mod probe;
 mod process;
 mod record;
@@ -30,6 +31,7 @@ pub use launch::{launch_detached, launch_detached_pid, launch_detached_with_temp
 pub use leftovers::remove_leftovers;
 pub use offer_page::offer_page;
 pub use open::open;
+pub use plain::read_plain;
 pub use probe::probe_beside;
 pub use process::process_running_since;
 pub use record::{RecordFields, UninstallEntry};

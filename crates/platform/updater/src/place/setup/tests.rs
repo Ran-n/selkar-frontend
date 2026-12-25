@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/22 19:12:02.391718
-+ Revised: 	2026/12/24 23:39:47.776148
++ Revised: 	2026/12/25 00:19:33.168995
 */
 
 use crate::signature::hashes::digest;
@@ -106,10 +106,21 @@ fn a_setup_that_could_not_start_is_told_at_the_next_start() {
     setup.replace(&downloaded(updates.path(), b"setup")).expect("kept");
     std::fs::remove_file(updates.path().join("selkar-update-setup-1.2.0.exe")).expect("quarantined");
     setup.restart(Path::new(""), &[]).expect_err("gone");
-    let told = failed_setup(updates.path(), Path::new(""), &Version::new(1, 1, 0)).expect("told");
+    let told = failed_setup(updates.path(), Path::new(r"C:\app"), &Version::new(1, 1, 0)).expect("told");
     assert_eq!(told.version, Version::new(1, 2, 0));
     let log = std::fs::read_to_string(told.log).expect("its log");
     assert!(log.starts_with("The installer could not be started"), "{log}");
+}
+
+#[test]
+fn a_portable_copy_leaves_the_note_of_the_installed_one() {
+    let updates = tempfile::tempdir().expect("a folder");
+    let setup = shared_copy(updates.path(), |_, _| Ok(0));
+    setup.replace(&downloaded(updates.path(), b"setup")).expect("started");
+    for running in [Version::new(1, 1, 0), Version::new(1, 2, 0)] {
+        assert_eq!(failed_setup(updates.path(), Path::new("elsewhere"), &running), None);
+        assert!(updates.path().join(PENDING_NOTE).exists());
+    }
 }
 
 /// Everyone's copy, whose administrator's run ends as `elevate` says.

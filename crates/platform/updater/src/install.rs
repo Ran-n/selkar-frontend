@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/09 17:10:25.614743
-+ Revised: 	2026/12/24 23:39:45.098654
++ Revised: 	2026/12/25 00:19:32.877284
 */
 
 //! Putting a verified download in place of the running program, restarting it, and clearing
@@ -20,6 +20,7 @@ use thiserror::Error;
 use crate::debug;
 use crate::download::VerifiedFile;
 
+pub(crate) mod at_work;
 mod elevation;
 mod helper;
 mod reason;
