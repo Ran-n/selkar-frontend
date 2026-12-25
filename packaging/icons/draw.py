@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/24 17:08:55.670793
-Revised: 2026/12/25 18:48:29.814622
+Revised: 2026/12/26 00:12:22.946472
 
 Draw the app's icon files from icon.svg, the loaded cart its name speaks of. The app's first screen shows the
 same drawing, and the name beside it from wordmark.svg (crates/ui/shared/src/entrance.rs).
@@ -22,7 +22,7 @@ from playwright.sync_api import sync_playwright
 
 HERE = Path(__file__).resolve().parent
 ABOUT = HERE.parents[1] / "crates" / "ui" / "settings" / "assets" / "icon.png"
-BACKGROUND = "#1d3b2f"  # `--brand` in crates/ui/shared/assets/theme.css
+BACKGROUND = "#1d3b2f"  # a wooded green
 SIZES = [16, 20, 24, 32, 40, 48, 64, 128, 256]
 # up to this size the gaps between the planks are thinner than a pixel and blur, so only the top one is drawn
 SMALL = 24

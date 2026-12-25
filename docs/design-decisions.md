@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:14.100978
-+ Revised: 	2026/12/25 18:18:01.288696
++ Revised: 	2026/12/26 00:12:22.892760
 -->
 
 # Design decisions
@@ -126,12 +126,14 @@ settings file.
 The question comes with the first sign-up or application for a shop, not at the first start, when nobody knows yet what
 it would be for.
 
-## The first screen says what Selkar is
+## The first screen is one quiet column
 
-Whoever arrives without an account sees the name, one sentence and three steps beside the form, because a bare sign-in
-said nothing about what it opens. The cart is the name's own meaning ("what's yours is on the wagon"): a Galician
+Before the sign-in there is only the cart, the name, one line and the form, because what the app does is better read in
+the user guide than around a form. The settings are behind a gear and take the whole screen, so that they never add to
+it. The cart is the name's own meaning ("what's yours is on the wagon"): a Galician
 one from the side, after a measured drawing, with a plank wheel in front of a level bed that lies on the axle and goes on
 as the pole, and a side of planks that holds the packs in. The smallest icons have one plank, because the gaps between more
 blur there. One drawing, `packaging/icons/icon.svg`, makes the icon files and the screen, so they can't
-drift apart; the green behind it is `--brand` in `theme.css`, the same in both looks but for its depth. The name is set
+drift apart. The icon stands on green; on the screen the cart is straight on the page, its wood brown on the light one and
+cream on the dark one (`--wood` in `theme.css`). The name is set
 in Overlock Black (SIL Open Font License) and kept as outlines in `wordmark.svg`, so no font is loaded.

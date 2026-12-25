@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/24 12:22:22.794160
-Revised: 2026/12/25 18:22:14.321823
+Revised: 2026/12/26 00:12:22.975498
 
 The real Android app on an emulator, light and dark: no server, signing in, and staying signed in when it is closed.
 
@@ -156,17 +156,16 @@ class Walk:
             picture = self.phone.adb("exec-out", "screencap", "-p")
             (self.shots / f"android-{name}-{self.scheme}.png").write_bytes(picture)
 
-    def bars(self, *, signed_in: bool) -> None:
-        """The bars' icons are dark where the page is light; before the sign-in its top is green in both looks."""
-        below = self.scheme == "light"
-        wanted = {"STATUS": below and signed_in, "NAVIGATION": below}
+    def bars(self) -> None:
+        """The bars' icons are dark where the page is light."""
+        dark = self.scheme == "light"
 
         def are_right() -> bool:
             windows = self.phone.shell("dumpsys window windows").split("Window #")
             ours = next((window for window in windows if f"{ACTIVITY}}}" in window), "")
-            return bool(ours) and all((f"LIGHT_{bar}_BARS" in ours) == dark for bar, dark in wanted.items())
+            return bool(ours) and all((f"LIGHT_{bar}_BARS" in ours) == dark for bar in ("STATUS", "NAVIGATION"))
 
-        wait(are_right, f"{self.scheme}: the bars' icons can be read, signed in: {signed_in}", 15)
+        wait(are_right, f"{self.scheme}: the bars' icons can be read", 15)
 
     def sign_in(self) -> None:
         """Writes in both fields: a tap on a name moves to its field."""
@@ -188,10 +187,10 @@ def check(walk: Walk) -> None:
     walk.open(SIGNED_OUT)
     with served():
         walk.look("welcome")
-        walk.bars(signed_in=False)
+        walk.bars()
         walk.sign_in()
         walk.look("account")
-        walk.bars(signed_in=True)
+        walk.bars()
         walk.open("Preorders")
         kept = phone.shell(f"run-as {PACKAGE} cat shared_prefs/vault.xml")
         assert 'name="token"' in kept and "session-" not in kept, "the token isn't kept encrypted"
@@ -208,7 +207,7 @@ def check(walk: Walk) -> None:
         walk.tap("Account")
         walk.tap("Sign out")
         walk.see(SIGNED_OUT)
-        walk.bars(signed_in=False)
+        walk.bars()
         walk.open(SIGNED_OUT)
 
 

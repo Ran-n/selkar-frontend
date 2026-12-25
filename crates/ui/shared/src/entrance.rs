@@ -1,11 +1,11 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/25 16:07:04.031324
-+ Revised: 	2026/12/25 16:18:55.608772
++ Revised: 	2026/12/26 00:12:22.814283
 */
 
-//! What a person sees before they are signed in: the name, what the app is for and how it goes, around whatever they
-//! can do there. The cart is the app's icon, whose wheel turns while something is under way.
+//! What a person sees before they are signed in: the icon's cart, the name and one line over whatever they can do there. The
+//! cart's wheel turns while something is under way.
 
 use dioxus::prelude::*;
 
@@ -20,26 +20,17 @@ fn drawing(file: &'static str) -> &'static str {
     file.find("<svg").map_or(file, |start| &file[start..])
 }
 
-/// The first screen around `children`; `moving` while the server is waited for.
+/// The first screen around `children`, with `corner` in its corner; `moving` while the server is waited for.
 #[component]
-pub fn Entrance(moving: bool, children: Element) -> Element {
+pub fn Entrance(moving: bool, corner: Option<Element>, children: Element) -> Element {
     let texts = use_strings();
     rsx! {
         main { class: "entrance", "data-moving": moving,
-            header { class: "hail",
-                h1 { dangerous_inner_html: drawing(NAME) }
-                p { {texts.tagline} }
-            }
+            {corner}
             div { class: "cart", "aria-hidden": "true", dangerous_inner_html: drawing(CART) }
-            div { class: "way-in", {children} }
-            ol { class: "steps",
-                for (name , what) in texts.steps {
-                    li { key: "{name}",
-                        strong { {name} }
-                        span { {what} }
-                    }
-                }
-            }
+            h1 { dangerous_inner_html: drawing(NAME) }
+            p { class: "soft", {texts.tagline} }
+            {children}
         }
     }
 }
@@ -53,6 +44,8 @@ mod tests {
         for file in [CART, NAME] {
             assert!(drawing(file).starts_with("<svg"));
         }
-        assert!(drawing(CART).contains("class=\"wheel\""), "the style sheet turns it");
+        for part in ["class=\"wheel\"", "fill=\"#f1ece1\"", "stroke=\"#f1ece1\""] {
+            assert!(drawing(CART).contains(part), "the style sheet looks for {part}");
+        }
     }
 }

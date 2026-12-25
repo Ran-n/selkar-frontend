@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:01.176251
-+ Revised: 	2026/12/25 18:17:44.940687
++ Revised: 	2026/12/26 00:12:22.514513
 -->
 
 # Changelog
@@ -12,6 +12,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Changed
+
+- Reduced the screens before the sign-in to one centred column: the cart, the name, a shorter line and the form.
+- Moved the settings before the sign-in behind a gear in the corner. They take the screen while they are open.
+
+### Removed
+
+- Removed the three steps and the green panel from the first screen.
 
 ## [0.3.0] - 2026-12-25
 

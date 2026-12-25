@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:35.115113
-+ Revised: 	2026/12/25 16:18:55.646841
++ Revised: 	2026/12/26 00:12:22.839992
 */
 
 //! The shell: provides the language, the server and the sign-in to every screen, and places them.
@@ -20,7 +20,7 @@ use selkar_ui_buying::{Browse, Mine, PreorderPage};
 use selkar_ui_home::Home;
 use selkar_ui_notices::{Bell, Notices, Opened, use_watch};
 use selkar_ui_selling::ShopScreen;
-use selkar_ui_settings::{FoldedSettings, Settings};
+use selkar_ui_settings::Settings;
 use selkar_ui_shared::{
     Kept, SignedIn, THEME, colours_of, use_account, use_bars, use_device_choices, use_keep, use_memory, use_remembered,
     use_strings,
@@ -73,7 +73,7 @@ pub fn ShellWith(props: ShellProps) -> Element {
     use_updates();
     let backend = use_context_provider(|| props.backend);
     let mut signed_in = use_context_provider(|| Signal::new(SignedIn::Unknown));
-    use_bars(move || !matches!(*signed_in.read(), SignedIn::As(_)));
+    use_bars();
     let memory = use_memory(props.kept);
     let mut connection = use_signal(Connection::default);
     let resume = use_callback(move |()| {
@@ -101,7 +101,7 @@ pub fn ShellWith(props: ShellProps) -> Element {
         div { lang: device.lang().code(),
             match signed_in() {
                 SignedIn::Unknown => rsx! { Home { state: connection(), onretry: resume } },
-                SignedIn::Nobody(_) => rsx! { Welcome { FoldedSettings {} } },
+                SignedIn::Nobody(_) => rsx! { Welcome { Settings {} } },
                 SignedIn::As(_) if memory.is_ready() => rsx! { Rooms {} },
                 SignedIn::As(_) => rsx! {},
             }

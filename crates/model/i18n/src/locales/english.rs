@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:32.868414
-+ Revised: 	2026/12/25 17:58:48.508639
++ Revised: 	2026/12/26 00:12:22.547975
 */
 
 //! English.
@@ -9,15 +9,7 @@
 use crate::{KindStrings, NoticeStrings, PreorderStrings, SellingStrings, SettingsStrings, Strings, UpdateStrings};
 
 pub(crate) static ENGLISH: Strings = Strings {
-    tagline: "Sign up for preorders and follow them until they arrive.",
-    steps: [
-        ("Sign up", "Say how many you want while the preorder is open."),
-        (
-            "Learn what's yours",
-            "When it closes, the shop shares out the units and tells you how many you get.",
-        ),
-        ("Collect it", "Follow the order until it arrives, and go and get it."),
-    ],
+    tagline: "Preorders, from sign-up to pick-up",
     checking: "Connecting…",
     connected: "Connected",
     unreachable: "Can't reach the server",

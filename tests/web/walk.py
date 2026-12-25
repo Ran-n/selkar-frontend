@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/24 15:15:35.998022
-Revised: 2026/12/25 17:58:50.526136
+Revised: 2026/12/26 00:12:23.010969
 
 The app in a real browser, from no server to units collected, light and dark, in Galician and English.
 
@@ -42,11 +42,22 @@ def arrive(walk: Walk, url: str) -> None:
     walk.page.goto(url)
     walk.see("unreachable")
     expect(walk.page.get_by_role("img", name="Selkar")).to_be_visible()
-    expect(walk.page.locator(".steps li")).to_have_count(3)
     walk.look("1-unreachable")
     Site.down = False
     walk.press("retry")
     walk.see("to_up")
+    walk.look("1b-sign-in")
+
+
+def look_around(walk: Walk) -> None:
+    """The settings before there is an account: they take the screen, and what was written stays."""
+    walk.write("email", "half@example.org")
+    walk.press("settings")
+    walk.see("look")
+    expect(walk.page.get_by_role("textbox")).to_have_count(0)
+    walk.look("1c-settings")
+    walk.press("back")
+    expect(walk.page.get_by_role("textbox").first).to_have_value("half@example.org")
 
 
 def sign_up(walk: Walk, email: str) -> None:
@@ -138,6 +149,7 @@ def walk_through(browser: Browser, url: str, case: tuple[str, str, str, int], sh
     walk.page.on("pageerror", lambda error: problems.append(str(error)))
     email, shop = f"buyer{number}@example.org", SHOP.format(number)
     arrive(walk, url)
+    look_around(walk)
     sign_up(walk, email)
     settings(walk)
     apply(walk, shop)

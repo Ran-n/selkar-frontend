@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/25 16:07:47.709343
-+ Revised: 	2026/12/25 16:07:47.709343
++ Revised: 	2026/12/26 00:12:22.657260
 */
 
 //! The screen shown until the server has answered: what the app is, and what to do when it can't be reached.
@@ -21,7 +21,7 @@ pub fn Home(state: Connection, onretry: EventHandler<()>) -> Element {
     };
     rsx! {
         Entrance { moving: state == Connection::Checking,
-            section { class: "card connection", "data-state": name, role: "status",
+            section { class: "connection", "data-state": name, role: "status",
                 p { class: "state", {label} }
                 if state == Connection::Unreachable {
                     p { class: "soft", {texts.unreachable_hint} }

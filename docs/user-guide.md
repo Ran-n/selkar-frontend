@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:40.390242
-+ Revised: 	2026/12/25 17:58:50.213957
++ Revised: 	2026/12/26 00:12:22.920546
 -->
 
 # User guide
@@ -56,7 +56,7 @@ Under **On your phone and computer** you choose which kinds show outside the app
 
 ### Settings
 
-They are under **Account**, and under the sign-in before you have one. They belong to the device, not to the account.
+They are under **Account**, and behind the gear in the corner before you sign in. They belong to the device, not to the account.
 
 - **Language** and **Look**: the system's, or the one you choose.
 - **Updates** (Windows and Android): Selkar looks for a new version once a day and tells you. Nothing is downloaded until
