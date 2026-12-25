@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:35.216718
-+ Revised: 	2026/12/24 17:23:27.404731
++ Revised: 	2026/12/25 16:07:40.751239
 */
 
 //! Which screen the shell shows, and what is on it. The clicks and the typing are tested in a real browser (tests/web).
@@ -99,7 +99,7 @@ async fn server(account: Value, vendor: Option<Value>) -> MockServer {
 #[tokio::test]
 async fn nobody_signed_in_sees_the_styled_sign_in_form() {
     let html = screen_with("http://127.0.0.1:1".into(), None, |texts| texts.to_sign_up).await;
-    for part in ["<style", "--ground", "<h1>Selkar</h1>", "current-password"] {
+    for part in ["<style", "--ground", "aria-label=\"Selkar\"", "current-password"] {
         assert!(html.contains(part), "{part} is missing: {html}");
     }
 }

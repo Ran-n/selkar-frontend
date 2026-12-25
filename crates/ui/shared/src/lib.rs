@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:34.814611
-+ Revised: 	2026/12/24 17:23:27.081372
++ Revised: 	2026/12/25 16:07:40.715132
 */
 
 //! The look, the controls and the state every screen uses. Colours are roles in `assets/theme.css`, each with a
@@ -11,6 +11,7 @@ mod bars;
 mod confirm;
 mod controls;
 mod device;
+mod entrance;
 mod loading;
 mod memory;
 mod outside;
@@ -21,6 +22,7 @@ pub use bars::use_bars;
 pub use confirm::Confirm;
 pub use controls::{Area, Back, Button, Choice, Field, FieldKind, Problem, Weight};
 pub use device::{Device, colours_of, use_device, use_device_choices};
+pub use entrance::Entrance;
 pub use loading::{Loaded, Trouble, use_loaded};
 pub use memory::{Kept, Memory, use_keep, use_memory, use_remembered};
 pub use outside::{open_page, show_file};

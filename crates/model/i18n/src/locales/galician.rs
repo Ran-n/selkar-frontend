@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:32.977054
-+ Revised: 	2026/12/24 18:12:31.061882
++ Revised: 	2026/12/25 16:07:40.446475
 */
 
 //! Galician.
@@ -9,7 +9,15 @@
 use crate::{KindStrings, NoticeStrings, PreorderStrings, SellingStrings, SettingsStrings, Strings, UpdateStrings};
 
 pub(crate) static GALICIAN: Strings = Strings {
-    tagline: "Anótate ás reservas e ségueas ata que cheguen.",
+    tagline: "Anótate nas prevendas e ségueas ata que cheguen.",
+    steps: [
+        ("Anótate", "Di cantas unidades queres mentres a prevenda está aberta."),
+        (
+            "Entérate do que che toca",
+            "Cando pecha, a tenda reparte as unidades e diche cantas son túas.",
+        ),
+        ("Recólleo", "Segue o pedido ata que chegue, e vai por el."),
+    ],
     checking: "Conectando…",
     connected: "Conectado",
     unreachable: "Non se pode conectar co servidor",

@@ -1,3 +1,9 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/25 16:08:19.371693
++ Revised: 	2026/12/25 16:08:19.371693
+*/
+
 //! Who is signed in. The shell provides it; a screen that learns the sign-in has ended says so here.
 
 use dioxus::prelude::*;

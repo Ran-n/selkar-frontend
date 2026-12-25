@@ -1,3 +1,9 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/25 16:08:13.306062
++ Revised: 	2026/12/25 16:08:13.306062
+*/
+
 //! The Android Keystore, through the activity (packaging/android/MainActivity.kt).
 
 use jni::objects::{JString, JValue};

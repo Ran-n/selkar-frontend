@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 18:12:31.837406
-+ Revised: 	2026/12/24 18:12:31.837406
++ Revised: 	2026/12/25 16:07:40.569324
 */
 
 //! The first screen's HTML in each state and language.
@@ -43,5 +43,29 @@ fn each_state_says_so_and_only_an_unreachable_server_offers_a_retry() {
             assert_eq!(html.contains("<button"), state == Connection::Unreachable, "{html}");
         }
         assert!(screen(Connection::Unreachable, lang).contains(texts.retry));
+    }
+}
+
+#[test]
+fn the_wheel_turns_only_while_the_server_is_waited_for() {
+    for (state, moves) in [
+        (Connection::Checking, true),
+        (Connection::Connected, false),
+        (Connection::Unreachable, false),
+    ] {
+        let html = screen(state, Lang::English);
+        assert!(html.contains(&format!("data-moving={moves}")), "{html}");
+    }
+}
+
+#[test]
+fn a_first_visitor_reads_what_the_app_does() {
+    for lang in Lang::ALL {
+        let html = screen(Connection::Checking, lang);
+        for (name, what) in lang.strings().steps {
+            for text in [name, what] {
+                assert!(html.contains(&text.replace('\'', "&#39;")), "{text}: {html}");
+            }
+        }
     }
 }

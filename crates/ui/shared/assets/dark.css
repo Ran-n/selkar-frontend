@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 17:08:54.226650
-+ Revised: 	2026/12/24 17:23:37.576254
++ Revised: 	2026/12/25 16:10:55.023199
 */
 
 /* The dark value of every colour role in theme.css. src/device.rs says when they hold. */
@@ -19,4 +19,9 @@
     --bad: #f0968d;
     --off: #39342b;
     --on-off: #b8af9f;
+    --brand: #1a352a;
+    --brand-text: #f1ece1;
+    --brand-soft: #b7c7b9;
+    --load: #e0a070;
+    --road: #0f231a;
 }

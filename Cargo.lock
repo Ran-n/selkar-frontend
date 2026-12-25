@@ -4751,7 +4751,7 @@ dependencies = [
 
 [[package]]
 name = "selkar"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "selkar-desktop",
@@ -4767,7 +4767,7 @@ dependencies = [
 
 [[package]]
 name = "selkar-accounts"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde",
  "thiserror 2.0.24",
@@ -4775,7 +4775,7 @@ dependencies = [
 
 [[package]]
 name = "selkar-android"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "jni 0.21.1",
  "ndk-context",
@@ -4784,7 +4784,7 @@ dependencies = [
 
 [[package]]
 name = "selkar-backend-client"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "jiff",
  "reqwest",
@@ -4802,14 +4802,14 @@ dependencies = [
 
 [[package]]
 name = "selkar-connection"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "selkar-credentials"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "jni 0.21.1",
  "keyring",
@@ -4819,7 +4819,7 @@ dependencies = [
 
 [[package]]
 name = "selkar-desktop"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "self-replace",
  "tempfile",
@@ -4830,7 +4830,7 @@ dependencies = [
 
 [[package]]
 name = "selkar-device"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "selkar-i18n",
  "selkar-paths",
@@ -4842,7 +4842,7 @@ dependencies = [
 
 [[package]]
 name = "selkar-i18n"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "jiff",
  "selkar-accounts",
@@ -4852,7 +4852,7 @@ dependencies = [
 
 [[package]]
 name = "selkar-locale"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "jiff",
  "selkar-i18n",
@@ -4862,7 +4862,7 @@ dependencies = [
 
 [[package]]
 name = "selkar-network"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "thiserror 2.0.24",
  "tracing",
@@ -4871,7 +4871,7 @@ dependencies = [
 
 [[package]]
 name = "selkar-notices"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "jni 0.21.1",
  "notify-rust",
@@ -4884,7 +4884,7 @@ dependencies = [
 
 [[package]]
 name = "selkar-notifications"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "jiff",
  "selkar-preorders",
@@ -4894,7 +4894,7 @@ dependencies = [
 
 [[package]]
 name = "selkar-paths"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "jni 0.21.1",
  "selkar-android",
@@ -4903,7 +4903,7 @@ dependencies = [
 
 [[package]]
 name = "selkar-preorders"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "jiff",
  "selkar-accounts",
@@ -4913,7 +4913,7 @@ dependencies = [
 
 [[package]]
 name = "selkar-sign"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "minisign-verify",
  "rpassword",
@@ -4925,11 +4925,11 @@ dependencies = [
 
 [[package]]
 name = "selkar-test-forge"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "selkar-ui-account"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "selkar-accounts",
@@ -4939,7 +4939,7 @@ dependencies = [
 
 [[package]]
 name = "selkar-ui-admin"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "selkar-accounts",
@@ -4949,7 +4949,7 @@ dependencies = [
 
 [[package]]
 name = "selkar-ui-buying"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "selkar-accounts",
@@ -4962,7 +4962,7 @@ dependencies = [
 
 [[package]]
 name = "selkar-ui-home"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "dioxus-ssr",
@@ -4974,7 +4974,7 @@ dependencies = [
 
 [[package]]
 name = "selkar-ui-notices"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "selkar-accounts",
@@ -4990,7 +4990,7 @@ dependencies = [
 
 [[package]]
 name = "selkar-ui-selling"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "jiff",
@@ -5005,7 +5005,7 @@ dependencies = [
 
 [[package]]
 name = "selkar-ui-settings"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "selkar-device",
@@ -5016,7 +5016,7 @@ dependencies = [
 
 [[package]]
 name = "selkar-ui-shared"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "jiff",
@@ -5034,7 +5034,7 @@ dependencies = [
 
 [[package]]
 name = "selkar-ui-updates"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "futures-channel",
@@ -5053,7 +5053,7 @@ dependencies = [
 
 [[package]]
 name = "selkar-ui-workspace"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "dioxus-ssr",
@@ -5082,7 +5082,7 @@ dependencies = [
 
 [[package]]
 name = "selkar-updater"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64 0.23.1",
  "blake2",

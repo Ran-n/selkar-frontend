@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:01.176251
-+ Revised: 	2026/12/25 02:56:05.253140
++ Revised: 	2026/12/25 16:07:40.327099
 -->
 
 # Changelog
@@ -12,6 +12,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [0.2.0] - 2026-12-25
+
+### Added
+
+- Added Selkar's name in its own lettering, and three steps on the first screen that say how a preorder goes.
+
+### Changed
+
+- Redrew the icon: the cart has the plank wheel of a Galician one and stands on green.
+- Redesigned the screens before the sign-in around the cart, beside the form on a computer and over it on a phone. Its wheel
+  turns while the server is waited for.
 
 ## [0.1.0] - 2026-12-25
 

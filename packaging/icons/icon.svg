@@ -1,19 +1,20 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 17:08:55.745746
-+ Revised: 	2026/12/24 17:23:39.372931
++ Revised: 	2026/12/25 16:07:40.859735
 -->
 
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <!-- "what's yours is on the wagon": a cart of the castros, loaded, on its way to the right -->
-  <g stroke="#e0a070" stroke-width="22">
-    <rect x="150" y="104" width="92" height="92" rx="12" fill="#e0a070" fill-opacity=".22"/>
-    <rect x="254" y="138" width="78" height="58" rx="12" fill="#e0a070" fill-opacity=".22"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="46 58 424 380" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- "what's yours is on the wagon": a Galician cart with its plank wheel, loaded, on its way to the right. The wheel
+       stands on the drawing's lower edge, so that the first screen can put it on the road -->
+  <g fill="#e0a070">
+    <rect x="102" y="58" width="116" height="106" rx="12"/>
+    <rect x="232" y="96" width="96" height="68" rx="12"/>
   </g>
-  <path stroke="#f1ece1" stroke-width="26" d="M96 142 L120 222 H360 L384 168 M360 222 L456 254"/>
-  <g stroke="#f1ece1">
-    <circle cx="232" cy="316" r="102" stroke-width="26" fill="#191713"/>
-    <path stroke-width="16" d="M232 214 V418 M130 316 H334 M160 244 L304 388 M304 244 L160 388"/>
+  <path fill="#a9673a" d="M148 58h24v40l-12-9-12 9zM269 96h22v30l-11-8-11 8z"/>
+  <path stroke="#f1ece1" stroke-width="28" d="M60 108 L78 188 H354 L374 118 M354 188 L456 220"/>
+  <g class="wheel">
+    <path fill="#f1ece1" fill-rule="evenodd" d="M214 214a112 112 0 1 0 0 224a112 112 0 1 0 0-224zM176 262v128a76 76 0 0 1 0-128zM252 262v128a76 76 0 0 0 0-128z"/>
+    <circle cx="214" cy="326" r="19" fill="#e0a070"/>
   </g>
-  <circle cx="232" cy="316" r="24" fill="#e0a070"/>
 </svg>

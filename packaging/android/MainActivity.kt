@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:15.950448
-+ Revised: 	2026/12/24 18:12:32.939860
++ Revised: 	2026/12/25 16:18:55.685165
 */
 
 package dev.dioxus.main
@@ -161,13 +161,13 @@ class MainActivity : WryActivity() {
         @JavascriptInterface
         fun bottom(): Float = bottom
 
-        /** Draws the bars' icons dark, for a light page, or light. */
+        /** Draws each bar's icons dark, where the page is light, or light. */
         @JavascriptInterface
-        fun icons(dark: Boolean) {
+        fun icons(darkOnTop: Boolean, darkBelow: Boolean) {
             runOnUiThread {
                 WindowCompat.getInsetsController(window, window.decorView).apply {
-                    isAppearanceLightStatusBars = dark
-                    isAppearanceLightNavigationBars = dark
+                    isAppearanceLightStatusBars = darkOnTop
+                    isAppearanceLightNavigationBars = darkBelow
                 }
             }
         }

@@ -1,3 +1,9 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/25 16:08:17.694483
++ Revised: 	2026/12/25 16:08:17.694483
+*/
+
 //! What admins do: approve shops, and set account types.
 
 mod kinds;

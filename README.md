@@ -1,12 +1,12 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:02.470763
-+ Revised: 	2026/12/25 02:56:05.316191
++ Revised: 	2026/12/25 16:07:40.385153
 -->
 
 <div align="center">
 
-<img src="packaging/icons/icon.png" alt="Selkar's icon: a cart loaded with two boxes" width="144">
+<img src="packaging/icons/icon.png" alt="Selkar's icon: a Galician cart loaded with two boxes" width="144">
 
 # Selkar
 

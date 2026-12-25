@@ -1,3 +1,9 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/25 16:08:11.295246
++ Revised: 	2026/12/25 16:08:11.295246
+*/
+
 //! Accounts and shops as the server tells them, what can go wrong with a request, and where the sign-in token is kept.
 
 mod failure;

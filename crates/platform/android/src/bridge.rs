@@ -1,3 +1,9 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/25 16:08:12.321164
++ Revised: 	2026/12/25 16:08:12.321164
+*/
+
 //! Calling the activity from Rust.
 
 //! Attaching to the VM that runs the app and reaching its activity, through the pointers `ndk-context` keeps.

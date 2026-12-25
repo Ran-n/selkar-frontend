@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 17:08:54.302499
-+ Revised: 	2026/12/24 17:23:37.666101
++ Revised: 	2026/12/25 16:18:55.568490
 */
 
 //! The phone's status and navigation bars, which the app draws behind. `packaging/android/MainActivity.kt` answers for
@@ -25,8 +25,9 @@ if (bars) {
   fit();
 }";
 
-/// Fits the page between the bars, and keeps their icons readable over it.
-pub fn use_bars() {
+/// Fits the page between the bars, and keeps their icons readable over it. `is_dark_on_top` says when the page is dark
+/// there in both looks.
+pub fn use_bars(is_dark_on_top: impl Fn() -> bool + 'static) {
     let device = use_device();
     use_effect(|| {
         document::eval(SIZES);
@@ -37,8 +38,9 @@ pub fn use_bars() {
             Theme::Light => "true",
             Theme::System => "matchMedia('(prefers-color-scheme: light)').matches",
         };
+        let top = if is_dark_on_top() { "false" } else { light };
         document::eval(&format!(
-            "window.barIcons = () => window.SelkarBars?.icons({light}); window.barIcons();"
+            "window.barIcons = () => window.SelkarBars?.icons({top}, {light}); window.barIcons();"
         ));
     });
 }

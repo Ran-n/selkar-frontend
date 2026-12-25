@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:33.071484
-+ Revised: 	2026/12/24 17:23:26.277072
++ Revised: 	2026/12/25 16:07:40.477976
 */
 
 //! The texts one language has, and the words for what went wrong.
@@ -15,6 +15,8 @@ use crate::{NoticeStrings, PreorderStrings, SellingStrings, SettingsStrings, Upd
 pub struct Strings {
     /// What the app is for, under its name.
     pub tagline: &'static str,
+    /// What happens to a sign-up, in order: a name and a sentence each.
+    pub steps: [(&'static str, &'static str); 3],
     /// While the server hasn't answered.
     pub checking: &'static str,
     /// The server works.

@@ -2,9 +2,10 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/24 17:08:55.670793
-Revised: 2026/12/24 18:12:33.063004
+Revised: 2026/12/25 16:07:40.823023
 
-Draw the app's icon files from icon.svg, the loaded cart its name speaks of.
+Draw the app's icon files from icon.svg, the loaded cart its name speaks of. The app's first screen shows the
+same drawing, and the name beside it from wordmark.svg (crates/ui/shared/src/entrance.rs).
 
 Writes `packaging/icons/icon.png` (1024 px, the cart inside the circle every Android launcher keeps) and
 `packaging/icons/selkar.ico` (the cart filling it, for Windows and the browser's tab), and About's small copy.
@@ -20,7 +21,7 @@ from playwright.sync_api import sync_playwright
 
 HERE = Path(__file__).resolve().parent
 ABOUT = HERE.parents[1] / "crates" / "ui" / "settings" / "assets" / "icon.png"
-BACKGROUND = "#191713"  # `--ground` in crates/ui/shared/assets/dark.css
+BACKGROUND = "#1d3b2f"  # `--brand` in crates/ui/shared/assets/theme.css
 SIZES = [16, 20, 24, 32, 40, 48, 64, 128, 256]
 
 

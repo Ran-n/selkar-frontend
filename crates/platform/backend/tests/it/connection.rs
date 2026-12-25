@@ -1,3 +1,9 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/25 16:08:13.047469
++ Revised: 	2026/12/25 16:08:13.047469
+*/
+
 //! Whether the server can be reached.
 
 use selkar_backend_client::Backend;

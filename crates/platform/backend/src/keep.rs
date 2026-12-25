@@ -1,3 +1,9 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/25 16:08:12.602371
++ Revised: 	2026/12/25 16:08:12.602371
+*/
+
 //! The sign-in token: in memory for the requests, and in the system's store for the next run. A store that fails is
 //! logged and the app goes on; the person signs in again next time.
 

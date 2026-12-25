@@ -1,8 +1,14 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/25 16:07:47.709343
++ Revised: 	2026/12/25 16:07:47.709343
+*/
+
 //! The screen shown until the server has answered: what the app is, and what to do when it can't be reached.
 
 use dioxus::prelude::*;
 use selkar_connection::Connection;
-use selkar_ui_shared::{Button, Weight, use_strings};
+use selkar_ui_shared::{Button, Entrance, Weight, use_strings};
 
 /// The first screen, with the state of the connection.
 #[component]
@@ -14,11 +20,7 @@ pub fn Home(state: Connection, onretry: EventHandler<()>) -> Element {
         Connection::Unreachable => ("unreachable", texts.unreachable),
     };
     rsx! {
-        main { class: "middle",
-            header {
-                h1 { "Selkar" }
-                p { class: "tagline", {texts.tagline} }
-            }
+        Entrance { moving: state == Connection::Checking,
             section { class: "card connection", "data-state": name, role: "status",
                 p { class: "state", {label} }
                 if state == Connection::Unreachable {

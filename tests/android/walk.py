@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/24 12:22:22.794160
-Revised: 2026/12/25 00:14:26.248234
+Revised: 2026/12/25 16:18:55.722848
 
 The real Android app on an emulator, light and dark: no server, signing in, and staying signed in when it is closed.
 
@@ -156,6 +156,18 @@ class Walk:
             picture = self.phone.adb("exec-out", "screencap", "-p")
             (self.shots / f"android-{name}-{self.scheme}.png").write_bytes(picture)
 
+    def bars(self, *, signed_in: bool) -> None:
+        """The bars' icons are dark where the page is light; before the sign-in its top is green in both looks."""
+        below = self.scheme == "light"
+        wanted = {"STATUS": below and signed_in, "NAVIGATION": below}
+
+        def are_right() -> bool:
+            windows = self.phone.shell("dumpsys window windows").split("Window #")
+            ours = next((window for window in windows if f"{ACTIVITY}}}" in window), "")
+            return bool(ours) and all((f"LIGHT_{bar}_BARS" in ours) == dark for bar, dark in wanted.items())
+
+        wait(are_right, f"{self.scheme}: the bars' icons can be read, signed in: {signed_in}", 15)
+
     def sign_in(self) -> None:
         """Writes in both fields: a tap on a name moves to its field."""
         for name, text in (("Email", EMAIL), ("Password", PASSPHRASE)):
@@ -176,8 +188,10 @@ def check(walk: Walk) -> None:
     walk.open(SIGNED_OUT)
     with served():
         walk.look("welcome")
+        walk.bars(signed_in=False)
         walk.sign_in()
         walk.look("account")
+        walk.bars(signed_in=True)
         walk.open("Preorders")
         kept = phone.shell(f"run-as {PACKAGE} cat shared_prefs/vault.xml")
         assert 'name="token"' in kept and "session-" not in kept, "the token isn't kept encrypted"
@@ -194,6 +208,7 @@ def check(walk: Walk) -> None:
         walk.tap("Account")
         walk.tap("Sign out")
         walk.see(SIGNED_OUT)
+        walk.bars(signed_in=False)
         walk.open(SIGNED_OUT)
 
 

@@ -1,3 +1,9 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/25 16:08:13.377465
++ Revised: 	2026/12/25 16:08:13.377465
+*/
+
 //! Windows Credential Manager, the macOS Keychain or the Linux Secret Service.
 
 use keyring::{Entry, Error};

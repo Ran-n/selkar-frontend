@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:14.100978
-+ Revised: 	2026/12/24 23:39:47.958598
++ Revised: 	2026/12/25 16:07:40.786715
 -->
 
 # Design decisions
@@ -119,3 +119,11 @@ settings file.
 
 The question comes with the first sign-up or application for a shop, not at the first start, when nobody knows yet what
 it would be for.
+
+## The first screen says what Selkar is
+
+Whoever arrives without an account sees the name, one sentence and three steps beside the form, because a bare sign-in
+said nothing about what it opens. The cart is the name's own meaning ("what's yours is on the wagon"), with the plank
+wheel of a Galician cart. One drawing, `packaging/icons/icon.svg`, makes the icon files and the screen, so they can't
+drift apart; the green behind it is `--brand` in `theme.css`, the same in both looks but for its depth. The name is set
+in Overlock Black (SIL Open Font License) and kept as outlines in `wordmark.svg`, so no font is loaded.

@@ -1,3 +1,9 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/25 16:08:13.518115
++ Revised: 	2026/12/25 16:08:13.518115
+*/
+
 //! The sign-in token, kept where the system protects it: the credential store on computers, the Keystore on Android. On
 //! the web it is a cookie the server sets, which the page can't read, so there is nothing to keep here.
 

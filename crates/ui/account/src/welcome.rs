@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 17:08:46.569059
-+ Revised: 	2026/12/24 17:23:26.523048
++ Revised: 	2026/12/25 16:07:40.510797
 */
 
 //! The first screen without a sign-in: sign in, or make an account.
@@ -9,7 +9,7 @@
 use dioxus::prelude::*;
 use selkar_accounts::{Account, Failure};
 use selkar_backend_client::Backend;
-use selkar_ui_shared::{Button, Field, FieldKind, Problem, SignedIn, Weight, use_signed_in, use_strings};
+use selkar_ui_shared::{Button, Entrance, Field, FieldKind, Problem, SignedIn, Weight, use_signed_in, use_strings};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Way {
@@ -81,11 +81,7 @@ pub fn Welcome(children: Element) -> Element {
     };
     let mut change = change;
     rsx! {
-        main { class: "middle",
-            header {
-                h1 { "Selkar" }
-                p { class: "tagline", {texts.tagline} }
-            }
+        Entrance { moving: busy(),
             form { class: "card", onsubmit: submit,
                 h2 { {title} }
                 if is_new {
