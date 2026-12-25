@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:46:32.699378
-+ Revised: 	2026/12/24 16:57:32.649252
++ Revised: 	2026/12/25 02:56:05.385496
 */
 
 //! Pushes on Android, through the activity (packaging/android/MainActivity.kt).
@@ -48,8 +48,11 @@ pub fn stop() {
     log(stopped, "the last account's notifications stay");
 }
 
-/// Asks once whether the app may notify.
+/// Asks once whether the app may notify; never in a build without pushes, which has nothing to show.
 pub fn ask() {
+    if !PUSHES {
+        return;
+    }
     let asked = with_activity(|env, activity| {
         env.call_method(activity, "askToNotify", "()V", &[])?;
         Ok(())

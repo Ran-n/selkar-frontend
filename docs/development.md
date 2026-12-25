@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:14.408173
-+ Revised: 	2026/12/24 20:53:40.759580
++ Revised: 	2026/12/25 02:56:05.456861
 -->
 
 # Development guide
@@ -54,7 +54,8 @@ SELKAR_GOOGLE_SERVICES=/path/to/google-services.json dx build --platform android
 ```
 
 Nothing in that file is secret, but it stays out of the repository because it belongs to one installation. Without it the
-app builds and works, with no pushes.
+app builds and works, with no pushes, and never asks to notify. A release asks for the file; `SELKAR_NO_PUSHES=1` builds
+its packages without.
 
 ## Test
 
@@ -166,6 +167,7 @@ None of them is ever in the repository or in CI. Their holder keeps them in `~/.
 - **The Android key** signs the packages. Android takes an update only from the key the app was installed with, so
   without it every phone would have to uninstall.
 
-`selkar-google-services.json`, in the same folder, is the Firebase project of the public server (above, "Pushes").
+`selkar-google-services.json`, in the same folder, is the Firebase project of the public server (above, "Pushes"). There is
+none yet, so the packages are built with `SELKAR_NO_PUSHES=1`.
 
 A new language is one more `Strings` in `crates/model/i18n`; a missing text doesn't compile.

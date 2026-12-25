@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 17:32:20.156370
-Revised: 2026/12/24 17:23:38.692481
+Revised: 2026/12/25 02:56:05.529747
 
 Build the Android packages of a release into dist/: one for each kind of processor and one that holds them all.
 
@@ -63,7 +63,10 @@ def build_env() -> dict[str, str]:
     ndk = os.environ.get("NDK_HOME") or str(newest(sdk() / "ndk"))
     named_tools = {"ANDROID_HOME": str(sdk()), "ANDROID_NDK_HOME": ndk, "NDK_HOME": ndk}
     services = os.environ.get("SELKAR_GOOGLE_SERVICES") or str(KEYS / "selkar-google-services.json")
-    if not Path(services).is_file():
+    if os.environ.get("SELKAR_NO_PUSHES") == "1":
+        _log.warning("these packages get no pushes, as asked")
+        services = ""
+    elif not Path(services).is_file():
         raise SystemExit(f"{services} is missing: the packages would get no pushes (docs/development.md)")
     return release_env.release_env({**os.environ, **named_tools, "SELKAR_GOOGLE_SERVICES": services})
 

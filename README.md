@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:02.470763
-+ Revised: 	2026/12/24 20:52:49.513763
++ Revised: 	2026/12/25 02:56:05.316191
 -->
 
 <div align="center">
@@ -41,7 +41,7 @@ Selkar keeps one list that both can see.
 
 - **You know where you stand.** Each sign-up says whether you are waiting, how many units you got, and whether they are
   at the shop.
-- **You are told.** A notification arrives when units are shared out, ordered or ready, on Android with the app closed too.
+- **You are told.** A notification is waiting when units are shared out, ordered or ready; a computer shows it outside the app too.
 - **Shops share out fairly.** In sign-up order or evenly, with one press, and never more than there is.
 - **Changing your mind is fine.** Decline your units until the shop orders them, and somebody else can have them.
 - **Shops are checked.** An administrator approves each one before it can publish.
@@ -109,8 +109,8 @@ The Android packages also carry a certificate whose SHA-256 is
 - **What is kept:** your email, your display name, your sign-ups, and what you were told about them. Your password is kept
   only as a hash. Backups are kept for two weeks.
 - **Shops see your display name**, never your email.
-- **Pushes on Android go through Google's Firebase**, which carries what happened and the preorder's name. Without the
-  phone's permission none is shown.
+- **On Android, notifications show only inside the app for now.** Pushes will go through Google's Firebase, which would
+  carry what happened and the preorder's name; nothing goes there yet.
 - **The Android and Windows apps look for a new version once a day** on GitHub and GitLab, and send them nothing about
   you. You can turn that off under **Account**.
 - **To delete your account**, write to [ran.hash@proton.me](mailto:ran.hash@proton.me) from its address.

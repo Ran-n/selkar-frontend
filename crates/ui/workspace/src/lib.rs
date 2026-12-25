@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:35.115113
-+ Revised: 	2026/12/24 17:23:27.317089
++ Revised: 	2026/12/25 02:56:05.422502
 */
 
 //! The shell: provides the language, the server and the sign-in to every screen, and places them.
@@ -54,6 +54,14 @@ impl PartialEq for ShellProps {
     }
 }
 
+/// Names the page as the app. In a window of its own `document::Title` names only the window, and a screen reader would
+/// read the framework's name for the page.
+fn use_page_name() {
+    use_effect(|| {
+        document::eval("document.title = 'Selkar';");
+    });
+}
+
 /// The app on `backend`, so tests can bring their own.
 #[expect(
     non_snake_case,
@@ -62,6 +70,7 @@ impl PartialEq for ShellProps {
 pub fn ShellWith(props: ShellProps) -> Element {
     let device = use_device_choices(props.device);
     use_bars();
+    use_page_name();
     use_updates();
     let backend = use_context_provider(|| props.backend);
     let mut signed_in = use_context_provider(|| Signal::new(SignedIn::Unknown));
