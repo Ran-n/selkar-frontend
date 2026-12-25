@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:36.741201
-+ Revised: 	2026/12/24 16:05:13.927124
++ Revised: 	2026/12/25 17:58:49.641282
 */
 
 //! Preorders and sign-ups, against the server's exact answers.
@@ -9,7 +9,7 @@
 use jiff::tz::TimeZone;
 use selkar_accounts::{Failure, Refusal};
 use selkar_backend_client::{Settle, Wanted};
-use selkar_preorders::{Form, Grant, PreorderStatus, ReservationStatus};
+use selkar_preorders::{Form, PreorderStatus, ReservationStatus, Sharing};
 use serde_json::{Value, json};
 use wiremock::matchers::{body_json, query_param};
 
@@ -31,10 +31,12 @@ async fn preorders_are_listed_by_what_is_wanted() {
         .and(query_param("status", "open,closed"))
         .and(query_param("vendor", "1"))
         .and(query_param("search", "caixa"))
+        .and(query_param("can_sign_up", "true"))
         .and(query_param("expand", "vendor"));
     mount(&server, asked, answer(200, list)).await;
     let wanted = Wanted {
         statuses: vec![PreorderStatus::Open, PreorderStatus::Closed],
+        can_sign_up: true,
         vendor: Some(1),
         search: " caixa ".into(),
     };
@@ -124,45 +126,23 @@ async fn a_buyer_signs_up_changes_and_leaves() {
 }
 
 #[tokio::test]
-async fn once_closed_only_priority_gets_in_and_at_once() {
-    let (server, backend) = start().await;
-    let wish = |quantity: i32| on("PUT /preorders/1/reservation").and(body_json(json!({ "quantity": quantity })));
-    mount(&server, wish(1), error(409, "sign_ups_closed")).await;
-    let late = backend.reserve(1, 1).await;
-    assert_eq!(late, Err(Failure::Refused(Refusal::SignUpsClosed)));
-    let mut granted = reservation();
-    granted["status"] = json!("granted");
-    granted["had_priority"] = json!(true);
-    granted["granted_quantity"] = json!(4);
-    mount(&server, wish(4), answer(200, granted)).await;
-    let placed = backend.reserve(1, 4).await.unwrap();
-    assert_eq!(
-        (placed.status, placed.granted_quantity),
-        (ReservationStatus::Granted, Some(4))
-    );
-}
-
-#[tokio::test]
 async fn a_vendor_shares_out_and_settles_many_at_once() {
     let (server, backend) = start().await;
-    let theirs = contract(include_str!("../../../../../contract/reservations-with-buyer.json"));
+    let theirs = contract(include_str!("../../../../../contract/reservations-for-vendor.json"));
     mount(&server, on("GET /preorders/1/reservations"), answer(200, theirs)).await;
     let held = backend.reservations(1).await.unwrap();
-    assert_eq!(held[0].buyer_account.whole().unwrap().display_name, "Uxía");
-    let grants = json!({ "grants": [{ "reservation": 1, "quantity": 2 }] });
-    mount(
-        &server,
-        on("PUT /preorders/1/allocation").and(body_json(grants)),
-        error(409, "over_stock"),
-    )
-    .await;
-    let grant = Grant {
-        reservation: 1,
-        quantity: 2,
-    };
+    assert_eq!(held[0].buyer_name.as_deref(), Some("Uxía"));
+    for (limit, reply) in [
+        (Some(2), answer(200, json!(null))),
+        (None, error(409, "wrong_preorder_status")),
+    ] {
+        let asked = on("PUT /preorders/1/sharing").and(body_json(json!({ "limit": limit })));
+        mount(&server, asked, reply).await;
+    }
+    assert_eq!(backend.share_out(1, Sharing { limit: Some(2) }).await, Ok(()));
     assert_eq!(
-        backend.allocate(1, &[grant]).await,
-        Err(Failure::Refused(Refusal::OverStock))
+        backend.share_out(1, Sharing { limit: None }).await,
+        Err(Failure::Refused(Refusal::Changed))
     );
     for (how, status) in [
         (Settle::Collected, "collected"),

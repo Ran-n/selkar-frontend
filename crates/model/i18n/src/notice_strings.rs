@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:46:31.896335
-+ Revised: 	2026/12/24 16:05:16.136070
++ Revised: 	2026/12/25 17:58:48.586000
 */
 
 //! The texts about notifications.
@@ -10,7 +10,7 @@ use selkar_notifications::NotificationKind;
 
 use crate::fill;
 
-/// One kind's words: `{0}` in the first is the preorder's title.
+/// One kind's words: in the first, `{0}` is the preorder's title and `{1}` the units you get now.
 #[derive(Debug, PartialEq, Eq)]
 pub struct KindStrings {
     /// What happened, in the list and on the phone.
@@ -44,6 +44,8 @@ pub struct NoticeStrings {
     pub granted_partly: KindStrings,
     /// You get none.
     pub refused: KindStrings,
+    /// You get another number of units than before.
+    pub share_changed: KindStrings,
     /// The shop cancelled your sign-up.
     pub sign_up_cancelled: KindStrings,
     /// The shop ordered your units.
@@ -56,10 +58,6 @@ pub struct NoticeStrings {
     pub sign_ups_closed: KindStrings,
     /// A buyer of yours declined.
     pub declined: KindStrings,
-    /// A priority account signed up after closing.
-    pub late_priority: KindStrings,
-    /// Priority went over your total.
-    pub over_stock: KindStrings,
     /// Your shop may publish.
     pub shop_approved: KindStrings,
     /// Your application was refused.
@@ -71,11 +69,11 @@ pub struct NoticeStrings {
 }
 
 impl NoticeStrings {
-    /// What happened, about the preorder with that title.
+    /// What happened, about the preorder with that title and with that many units.
     #[must_use]
-    pub fn said(&self, kind: NotificationKind, title: &str) -> String {
+    pub fn said(&self, kind: NotificationKind, (title, units): (&str, &str)) -> String {
         self.of(kind)
-            .map_or_else(|| self.other.into(), |texts| fill(texts.said, &[title]))
+            .map_or_else(|| self.other.into(), |texts| fill(texts.said, &[title, units]))
     }
 
     /// What the kind is called.
@@ -91,14 +89,13 @@ impl NoticeStrings {
             NotificationKind::Granted => &self.granted,
             NotificationKind::GrantedPartly => &self.granted_partly,
             NotificationKind::Refused => &self.refused,
+            NotificationKind::ShareChanged => &self.share_changed,
             NotificationKind::SignUpCancelled => &self.sign_up_cancelled,
             NotificationKind::Ordered => &self.ordered,
             NotificationKind::Arrived => &self.arrived,
             NotificationKind::PreorderCancelled => &self.preorder_cancelled,
             NotificationKind::SignUpsClosed => &self.sign_ups_closed,
             NotificationKind::Declined => &self.declined,
-            NotificationKind::LatePriority => &self.late_priority,
-            NotificationKind::OverStock => &self.over_stock,
             NotificationKind::ShopApproved => &self.shop_approved,
             NotificationKind::ShopRejected => &self.shop_rejected,
             NotificationKind::ShopSuspended => &self.shop_suspended,
@@ -119,11 +116,14 @@ mod tests {
     fn unit_every_kind_has_its_own_words() {
         for lang in Lang::ALL {
             let texts = &lang.strings().notices;
-            let said: HashSet<_> = NotificationKind::ALL.map(|kind| texts.said(kind, "Caixa")).into();
+            let said: HashSet<_> = NotificationKind::ALL
+                .map(|kind| texts.said(kind, ("Caixa", "2")))
+                .into();
             let names: HashSet<_> = NotificationKind::ALL.map(|kind| texts.name(kind)).into();
-            assert_eq!((said.len(), names.len()), (15, 15), "{lang:?}");
-            assert!(texts.said(NotificationKind::Arrived, "Caixa").contains("Caixa"));
-            assert_eq!(texts.said(NotificationKind::Other, "Caixa"), texts.other);
+            assert_eq!((said.len(), names.len()), (14, 14), "{lang:?}");
+            let changed = texts.said(NotificationKind::ShareChanged, ("Caixa", "2"));
+            assert!(changed.contains("Caixa") && changed.contains('2'));
+            assert_eq!(texts.said(NotificationKind::Other, ("Caixa", "")), texts.other);
         }
     }
 }

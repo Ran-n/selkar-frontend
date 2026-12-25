@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:06.875337
-+ Revised: 	2026/12/24 17:23:26.016796
++ Revised: 	2026/12/25 17:58:48.469910
 */
 
 //! Every text the app shows, in every language. A language is one [`Strings`], so a missing text
@@ -113,7 +113,6 @@ mod tests {
             DeadlinePassed,
             NotEditable,
             SignUpsClosed,
-            OverStock,
             Undecided,
             VendorNotApproved,
             Changed,

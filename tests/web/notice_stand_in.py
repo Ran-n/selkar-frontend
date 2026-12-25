@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/24 15:46:33.986963
-Revised: 2026/12/24 16:57:33.070023
+Revised: 2026/12/25 17:58:50.335521
 
 The notifications of the stand-in: the list, what is unread, and the kinds turned off.
 """
@@ -29,9 +29,9 @@ class Notices:
         self.muted: dict[int, list[str]] = {}
         self.numbers = itertools.count(1)
 
-    def tell(self, account: int, kind: str, preorder: int | None = None) -> None:
+    def tell(self, account: int, kind: str, preorder: int | None = None, quantity: int | None = None) -> None:
         entry = {"id": next(self.numbers), "account": account, "kind": kind, "preorder": preorder}
-        self.entries.append(entry | {"created_at": now(), "read_at": None})
+        self.entries.append(entry | {"quantity": quantity, "created_at": now(), "read_at": None})
 
     def answer(self, route: str, body: dict, account: int) -> Answer:
         """Answers /me/notifications and /me/push-opt-outs."""

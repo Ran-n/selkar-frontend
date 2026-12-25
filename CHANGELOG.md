@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:01.176251
-+ Revised: 	2026/12/25 16:07:40.327099
++ Revised: 	2026/12/25 18:17:44.940687
 -->
 
 # Changelog
@@ -12,6 +12,33 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [0.3.0] - 2026-12-25
+
+### Added
+
+- Added two ways to share out units, for shops to choose from: give people what they asked for until units run out, or give
+  each person up to a limit first. Selkar works out who gets how many.
+- Added changing the way, the limit and the total, up or down, until the units arrive. The shares are worked out again.
+- Added a notification with the new number for whoever's number of units changes.
+
+### Changed
+
+- Sorted the people who signed up by name, and removed the time they signed up.
+- Reworded what a buyer reads while the units aren't shared out.
+- Redrew the cart of the icon and the first screen like a real Galician one: its bed lies on the axle, behind the wheel, and
+  goes on straight as the pole, and a side of planks holds the packs in.
+- Made the app need server 0.2.0. Older installed ones can't open an account on it until they are updated.
+- Updated the checkout action of the checks on GitHub to one that runs on a supported Node.
+
+### Removed
+
+- Removed writing how many units each person gets.
+- Removed every mention of account types outside the admins' screen.
+
+### Fixed
+
+- Fixed white status bar icons on the blank window while the Android app starts.
 
 ## [0.2.0] - 2026-12-25
 

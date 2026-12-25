@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:14.100978
-+ Revised: 	2026/12/25 16:07:40.786715
++ Revised: 	2026/12/25 18:18:01.288696
 -->
 
 # Design decisions
@@ -90,10 +90,16 @@ buy from somebody else.
 Nobody has tried it on a Linux or a Mac desktop, so none is published; it builds from source there. The web app covers
 them, and iPhones.
 
-## The app counts units before the server does
+## The shop chooses the way, and the server the shares
 
-While a vendor shares out units, the app says at once when they don't fit, with the same rule as the server. The server
-still decides: if a priority account signed up meanwhile, it refuses and the screen loads again.
+With too few units somebody loses, and only the shop knows which loss is better: some people with all they asked for, or
+more people with less. So it chooses one of those two ways, and the server works out who gets how many (its
+`docs/design-decisions.md` says how). The app shows the result and doesn't foresee it, because it can't: what it depends on
+includes things that shops aren't told.
+
+What the app says about it has to be true. It never says that units go in the order people signed up, and the shop's list
+of people is in order of name, without times. A limit is what each person gets "at first", because units that are left
+are still given.
 
 ## Times are the device's
 
@@ -123,7 +129,9 @@ it would be for.
 ## The first screen says what Selkar is
 
 Whoever arrives without an account sees the name, one sentence and three steps beside the form, because a bare sign-in
-said nothing about what it opens. The cart is the name's own meaning ("what's yours is on the wagon"), with the plank
-wheel of a Galician cart. One drawing, `packaging/icons/icon.svg`, makes the icon files and the screen, so they can't
+said nothing about what it opens. The cart is the name's own meaning ("what's yours is on the wagon"): a Galician
+one from the side, after a measured drawing, with a plank wheel in front of a level bed that lies on the axle and goes on
+as the pole, and a side of planks that holds the packs in. The smallest icons have one plank, because the gaps between more
+blur there. One drawing, `packaging/icons/icon.svg`, makes the icon files and the screen, so they can't
 drift apart; the green behind it is `--brand` in `theme.css`, the same in both looks but for its depth. The name is set
 in Overlock Black (SIL Open Font License) and kept as outlines in `wordmark.svg`, so no font is loaded.

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:36.217195
-+ Revised: 	2026/12/24 15:36:24.753547
++ Revised: 	2026/12/25 17:58:48.624778
 */
 
 //! The texts about preorders and sign-ups.
@@ -93,8 +93,8 @@ pub struct PreorderStrings {
     pub no: &'static str,
     /// Signing up is over.
     pub too_late: &'static str,
-    /// A priority account after closing.
-    pub priority_late: &'static str,
+    /// Sign-ups have closed, but not for you.
+    pub still_time: &'static str,
     /// Your own preorder.
     pub own: &'static str,
     /// A sign-up's status.
@@ -156,10 +156,6 @@ pub struct SellingStrings {
     pub none_yours: &'static str,
     /// Units given.
     pub granted_units: &'static str,
-    /// Priority went over the total.
-    pub over_stock: &'static str,
-    /// Beside a quantity that can't be granted.
-    pub units_range: &'static str,
     /// A move.
     pub to_open: &'static str,
     /// A move.
@@ -178,26 +174,22 @@ pub struct SellingStrings {
     pub sure_cancelled: &'static str,
     /// A field.
     pub buyers_note: &'static str,
-    /// The heading over the allocation.
+    /// The heading over sharing out the units.
     pub share_out: &'static str,
-    /// The room without a total.
-    pub no_limit: &'static str,
-    /// The room left.
-    pub units_left: &'static str,
-    /// Too many shared out.
-    pub units_over: &'static str,
-    /// A suggestion.
-    pub first_come: &'static str,
-    /// A suggestion.
-    pub evenly: &'static str,
-    /// Applies the allocation.
+    /// Who does it.
+    pub who_shares: &'static str,
+    /// One way: everything people asked for, while there is any.
+    pub as_asked: &'static str,
+    /// The other: less at first, for more people.
+    pub limited: &'static str,
+    /// How many each person gets at first.
+    pub limit: &'static str,
+    /// What happens to the shares later.
+    pub shares_follow: &'static str,
+    /// Applies the way chosen.
     pub confirm: &'static str,
-    /// Beside a priority buyer.
-    pub priority_mark: &'static str,
     /// Units a buyer asks for.
     pub asks_for: &'static str,
-    /// The field for a buyer's units.
-    pub units_for: &'static str,
     /// The heading over the sign-ups.
     pub buyers: &'static str,
     /// No sign-ups.
@@ -210,8 +202,6 @@ pub struct SellingStrings {
     pub cancel_some: &'static str,
     /// Asked before cancelling.
     pub cancel_some_sure: &'static str,
-    /// When they signed up.
-    pub signed_up_on: &'static str,
 }
 
 impl PreorderStrings {

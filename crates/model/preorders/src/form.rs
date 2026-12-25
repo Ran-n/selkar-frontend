@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:36.420057
-+ Revised: 	2026/12/24 15:15:36.420057
++ Revised: 	2026/12/25 17:58:48.779382
 */
 
 //! What a vendor writes in a preorder's form, and the terms it becomes.
@@ -44,8 +44,7 @@ impl Term {
             PreorderStatus::Draft => true,
             PreorderStatus::Open => !matches!(self, Self::Price | Self::Deadline),
             PreorderStatus::Closed | PreorderStatus::Ordered => matches!(self, Self::Total | Self::Expected),
-            PreorderStatus::Arrived => self == Self::Total,
-            PreorderStatus::Fulfilled | PreorderStatus::Cancelled => false,
+            PreorderStatus::Arrived | PreorderStatus::Fulfilled | PreorderStatus::Cancelled => false,
         }
     }
 }
@@ -224,7 +223,7 @@ mod tests {
             sent(PreorderStatus::Closed),
             json!({ "total_quantity": null, "expected_on": "2027-08-01" })
         );
-        assert_eq!(sent(PreorderStatus::Arrived), json!({ "total_quantity": null }));
+        assert_eq!(sent(PreorderStatus::Arrived), json!({}));
         assert!(sent(PreorderStatus::Open).get("closes_at").is_none());
     }
 

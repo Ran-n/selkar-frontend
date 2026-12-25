@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:37.104440
-+ Revised: 	2026/12/24 16:05:14.162356
++ Revised: 	2026/12/25 17:58:49.844079
 */
 
 //! Your sign-up for one preorder: what came of it, and what you can still do.
@@ -10,11 +10,11 @@ use std::future::Future;
 use std::pin::Pin;
 
 use dioxus::prelude::*;
-use selkar_accounts::{AccountKind, Failure};
+use selkar_accounts::Failure;
 use selkar_backend_client::Backend;
 use selkar_i18n::{PreorderStrings, fill};
 use selkar_preorders::{Preorder, PreorderStatus, Reservation, ReservationStatus};
-use selkar_ui_shared::{Button, Confirm, Problem, Weight, use_account, use_failure, use_strings};
+use selkar_ui_shared::{Button, Confirm, Problem, Weight, use_failure, use_strings};
 
 use crate::quantity::Quantity;
 
@@ -96,33 +96,24 @@ fn standing(texts: &PreorderStrings, mine: &Reservation) -> String {
 #[component]
 fn Controls(preorder: Preorder, mine: Option<Reservation>, busy: bool, act: Callback<Act>) -> Element {
     let texts = &use_strings().preorders;
-    let has_priority = use_account().is_some_and(|account| account.kind == AccountKind::Priority);
     let status = mine.as_ref().map(|mine| mine.status);
     let is_open = preorder.status == PreorderStatus::Open;
-    let is_late = has_priority && preorder.status.takes_priority();
-    let can_ask = (is_open || is_late) && status != Some(ReservationStatus::Collected);
+    let can_ask = preorder.can_sign_up;
     let asked = mine.as_ref().map(|mine| mine.requested_quantity);
-    let least = mine.as_ref().and_then(|mine| mine.granted_quantity).unwrap_or(1).max(1);
-    let quantity = use_signal(|| asked.unwrap_or(least));
+    let quantity = use_signal(|| asked.unwrap_or(1));
     let can_cancel = is_open && status == Some(ReservationStatus::Requested);
     let can_decline = preorder.status == PreorderStatus::Closed && status == Some(ReservationStatus::Granted);
-    // once units are granted, a late sign-up asks for more than those
-    let has = match status {
-        Some(ReservationStatus::Granted) if !is_open => mine.as_ref().and_then(|mine| mine.granted_quantity),
-        _ if is_open => asked,
-        _ => None,
-    };
-    let is_same = has == Some(quantity());
+    let is_same = asked == Some(quantity());
     rsx! {
         if is_open {
             p { class: "soft", {texts.how_it_works} }
         } else if can_ask {
-            p { class: "good", {texts.priority_late} }
+            p { class: "good", {texts.still_time} }
         } else if mine.is_none() {
             p { class: "soft", {texts.too_late} }
         }
         if can_ask {
-            Quantity { value: quantity, least, most: preorder.max_per_buyer.max(least) }
+            Quantity { value: quantity, least: 1, most: preorder.max_per_buyer }
         }
         div { class: "actions",
             if can_ask || mine.is_none() {

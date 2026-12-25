@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:37.517085
-+ Revised: 	2026/12/24 17:23:26.691872
++ Revised: 	2026/12/25 17:58:50.005448
 */
 
 //! One of your preorders: its terms, its next step, sharing out its units, and who signed up.
@@ -14,9 +14,9 @@ use selkar_ui_shared::{
     Back, Button, Facts, History, StatusChip, Trouble, Weight, use_failure, use_loaded, use_strings,
 };
 
-use crate::allocation::Allocation;
 use crate::buyers::Buyers;
 use crate::form::PreorderForm;
+use crate::sharing::SharingOut;
 use crate::steps::Steps;
 
 #[component]
@@ -59,7 +59,7 @@ pub(crate) fn OwnPreorder(id: i64, onback: EventHandler<()>) -> Element {
             if let Some(preorder) = (preorder.value)() {
                 About { preorder: preorder.clone(), is_undecided, onchanged: reload }
                 if let Some(reservations) = (buyers.value)() {
-                    SignUps { preorder, reservations, onchanged: reload }
+                    SignUps { preorder, reservations, is_undecided, onchanged: reload }
                 }
             }
             History { changes: (history.value)().unwrap_or_default() }
@@ -78,8 +78,6 @@ fn About(preorder: Preorder, is_undecided: bool, onchanged: EventHandler<()>) ->
         onchanged.call(());
     };
     let granted = fill(texts.selling.granted_units, &[&preorder.granted_quantity.to_string()]);
-    let over = (preorder.over_stock_quantity > 0)
-        .then(|| fill(texts.selling.over_stock, &[&preorder.over_stock_quantity.to_string()]));
     rsx! {
         section { class: "card",
             if is_editing() {
@@ -95,9 +93,6 @@ fn About(preorder: Preorder, is_undecided: bool, onchanged: EventHandler<()>) ->
                 if !matches!(preorder.status, PreorderStatus::Draft | PreorderStatus::Open) {
                     p { {granted} }
                 }
-                if let Some(over) = over {
-                    p { class: "notice", role: "status", {over} }
-                }
                 if !preorder.status.is_final() {
                     div { class: "actions",
                         Button { label: texts.edit, weight: Weight::Plain, onclick: move |()| is_editing.set(true) }
@@ -109,28 +104,23 @@ fn About(preorder: Preorder, is_undecided: bool, onchanged: EventHandler<()>) ->
     }
 }
 
-/// Sharing out while the preorder is closed, and everyone who signed up.
+/// Sharing out until the units arrive, and everyone who signed up.
 #[component]
-fn SignUps(preorder: Preorder, reservations: Vec<Reservation>, onchanged: EventHandler<()>) -> Element {
+fn SignUps(
+    preorder: Preorder,
+    reservations: Vec<Reservation>,
+    is_undecided: bool,
+    onchanged: EventHandler<()>,
+) -> Element {
     let (shared, settled) = (use_failure(), use_failure());
-    let mut held: Vec<_> = reservations
-        .iter()
-        .filter(|each| each.status.is_open())
-        .cloned()
-        .collect();
-    // stable, so each group stays in the order they signed up
-    held.sort_by_key(|each| !each.had_priority);
-    let is_sharing = preorder.status == PreorderStatus::Closed && !held.is_empty();
-    // a list of one: when the sign-ups change, the fields start again from them
-    let state: Vec<_> = held
-        .iter()
-        .map(|each| (each.id, each.requested_quantity, each.granted_quantity))
-        .collect();
-    let key = format!("{:?}{state:?}", preorder.total_quantity);
-    let about = (preorder.id, preorder.total_quantity);
+    let is_early = matches!(preorder.status, PreorderStatus::Closed | PreorderStatus::Ordered);
+    let is_sharing = is_early && reservations.iter().any(|each| each.status.is_open());
+    // a list of one: another way in use makes new fields, which start from it
+    let key = format!("{:?}", preorder.sharing);
+    let about = (preorder.id, preorder.sharing);
     rsx! {
         for key in is_sharing.then_some(key) {
-            Allocation { key: "{key}", preorder: about, held: held.clone(), said: shared, onchanged }
+            SharingOut { key: "{key}", preorder: about, is_undecided, said: shared, onchanged }
         }
         Buyers { preorder: (preorder.id, preorder.status), reservations, said: settled, onchanged }
     }

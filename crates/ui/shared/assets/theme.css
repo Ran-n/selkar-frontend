@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:12.797560
-+ Revised: 	2026/12/25 16:07:40.643969
++ Revised: 	2026/12/25 18:03:25.205546
 */
 
 :root {
@@ -202,7 +202,7 @@ input[aria-invalid="true"] { border-color: var(--bad); outline: 1px solid var(--
 .card .share { grid-template-columns: 1fr 5.5rem; align-items: center; }
 .share input { text-align: center; }
 
-.check { min-height: 3rem; display: flex; align-items: center; gap: 0.75rem; font-weight: 600; cursor: pointer; }
+.check { min-height: 3rem; padding-block: 0.4rem; display: flex; align-items: center; gap: 0.75rem; font-weight: 600; cursor: pointer; }
 .check input { width: 1.4rem; height: 1.4rem; flex: none; accent-color: var(--accent); }
 
 .timeline { margin: 0; padding: 0 0 0 1rem; display: grid; gap: 1rem; list-style: none; border-left: 2px solid var(--edge); }

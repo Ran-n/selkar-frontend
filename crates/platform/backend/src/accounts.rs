@@ -1,13 +1,13 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 14:19:14.873654
-+ Revised: 	2026/12/24 14:19:14.873654
++ Revised: 	2026/12/25 17:58:48.971061
 */
 
 //! Signing up, in and out, and what admins do with accounts.
 
 use reqwest::Method;
-use selkar_accounts::{Account, AccountKind, Failure, Refusal};
+use selkar_accounts::{Account, AccountKind, Failure, Refusal, WholeAccount};
 use serde::Deserialize;
 use serde_json::json;
 
@@ -83,7 +83,7 @@ impl Backend {
     }
 
     /// For admins: the account with exactly that email.
-    pub async fn find_account(&self, email: &str) -> Result<Option<Account>, Failure> {
+    pub async fn find_account(&self, email: &str) -> Result<Option<WholeAccount>, Failure> {
         found(
             self.answer(self.request(Method::GET, "admin/accounts").query(&[("email", email)]))
                 .await,
@@ -91,7 +91,7 @@ impl Backend {
     }
 
     /// For admins: changes an account's type.
-    pub async fn set_kind(&self, account: i64, kind: AccountKind) -> Result<Account, Failure> {
+    pub async fn set_kind(&self, account: i64, kind: AccountKind) -> Result<WholeAccount, Failure> {
         let request = self.request(Method::PATCH, &format!("admin/accounts/{account}"));
         self.answer(request.json(&json!({ "kind": kind }))).await
     }

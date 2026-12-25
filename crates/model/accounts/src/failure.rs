@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:32.539409
-+ Revised: 	2026/12/24 15:36:24.373951
++ Revised: 	2026/12/25 17:58:48.392363
 */
 
 //! What can go wrong with a request.
@@ -59,9 +59,7 @@ pub enum Refusal {
     NotEditable,
     /// It is too late to sign up.
     SignUpsClosed,
-    /// There aren't that many units.
-    OverStock,
-    /// Some sign-ups have no answer yet.
+    /// The units aren't shared out.
     Undecided,
     /// The shop isn't approved.
     VendorNotApproved,
@@ -95,14 +93,9 @@ impl Refusal {
             "deadline_passed" => Self::DeadlinePassed,
             "not_editable" => Self::NotEditable,
             "sign_ups_closed" => Self::SignUpsClosed,
-            "over_stock" => Self::OverStock,
             "undecided" => Self::Undecided,
             "vendor_not_approved" => Self::VendorNotApproved,
-            "status_not_allowed"
-            | "already_vendor"
-            | "wrong_preorder_status"
-            | "reservation_settled"
-            | "priority_in_full" => Self::Changed,
+            "status_not_allowed" | "already_vendor" | "wrong_preorder_status" | "reservation_settled" => Self::Changed,
             "not_found" => Self::NotFound,
             _ => Self::Other,
         }
@@ -133,13 +126,11 @@ mod tests {
             ("deadline_passed", Refusal::DeadlinePassed),
             ("not_editable", Refusal::NotEditable),
             ("sign_ups_closed", Refusal::SignUpsClosed),
-            ("over_stock", Refusal::OverStock),
             ("undecided", Refusal::Undecided),
             ("vendor_not_approved", Refusal::VendorNotApproved),
             ("status_not_allowed", Refusal::Changed),
             ("wrong_preorder_status", Refusal::Changed),
             ("reservation_settled", Refusal::Changed),
-            ("priority_in_full", Refusal::Changed),
             ("already_vendor", Refusal::Changed),
             ("not_found", Refusal::NotFound),
             ("something_new", Refusal::Other),

@@ -1,13 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:33.750041
-+ Revised: 	2026/12/24 17:23:26.447797
++ Revised: 	2026/12/25 17:58:49.688327
 */
 
 //! Your account: who you are, and signing out.
 
 use dioxus::prelude::*;
-use selkar_accounts::AccountKind;
 use selkar_backend_client::Backend;
 use selkar_ui_shared::{Button, Problem, SignedIn, Weight, use_account, use_failure, use_signed_in, use_strings};
 
@@ -22,9 +21,6 @@ pub fn AccountScreen(children: Element) -> Element {
             section { class: "card",
                 h2 { {account.display_name} }
                 p { class: "soft", {account.email} }
-                if account.kind == AccountKind::Priority {
-                    p { class: "good", {texts.priority} }
-                }
             }
             SignOut {}
             {children}

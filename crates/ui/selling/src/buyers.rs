@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:37.309620
-+ Revised: 	2026/12/24 15:36:26.746229
++ Revised: 	2026/12/25 17:58:49.925891
 */
 
 //! Who signed up, and marking many sign-ups collected or cancelling them at once.
@@ -10,15 +10,9 @@ use dioxus::prelude::*;
 use selkar_backend_client::{Backend, Settle};
 use selkar_i18n::fill;
 use selkar_preorders::{PreorderStatus, Reservation, ReservationStatus};
-use selkar_ui_shared::{Button, Confirm, Problem, Weight, moment_text, use_lang, use_strings};
+use selkar_ui_shared::{Button, Confirm, Problem, Weight, use_strings};
 
 use crate::Said;
-
-/// The buyer's name.
-pub(crate) fn name_of(reservation: &Reservation) -> String {
-    let buyer = reservation.buyer_account.whole();
-    buyer.map(|buyer| buyer.display_name.clone()).unwrap_or_default()
-}
 
 #[component]
 pub(crate) fn Buyers(
@@ -76,9 +70,8 @@ pub(crate) fn Buyers(
 #[component]
 fn Row(reservation: Reservation, picked: Signal<Vec<i64>>, can_pick: bool) -> Element {
     let texts = use_strings();
-    let lang = use_lang();
     let id = reservation.id;
-    let name = name_of(&reservation);
+    let name = reservation.buyer_name.clone().unwrap_or_default();
     let asks = fill(texts.selling.asks_for, &[&reservation.requested_quantity.to_string()]);
     let is_picked = picked.read().contains(&id);
     let mut pick = move || {
@@ -100,11 +93,7 @@ fn Row(reservation: Reservation, picked: Signal<Vec<i64>>, can_pick: bool) -> El
             } else {
                 p { class: "strong", {name} }
             }
-            if reservation.had_priority {
-                p { class: "good", {texts.selling.priority_mark} }
-            }
             p { {asks} " · " span { class: "strong", {texts.preorders.standing(&reservation)} } }
-            p { class: "soft", {fill(texts.selling.signed_up_on, &[&moment_text(lang, reservation.created_at)])} }
         }
     }
 }

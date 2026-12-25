@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:33.071484
-+ Revised: 	2026/12/25 16:07:40.477976
++ Revised: 	2026/12/25 17:58:48.664266
 */
 
 //! The texts one language has, and the words for what went wrong.
@@ -45,8 +45,6 @@ pub struct Strings {
     pub to_sign_in: &'static str,
     /// The account screen.
     pub account: &'static str,
-    /// What a priority account is told.
-    pub priority: &'static str,
     /// Ends this sign-in.
     pub sign_out: &'static str,
     /// Ends every sign-in.
@@ -145,9 +143,7 @@ pub struct Strings {
     pub not_editable: &'static str,
     /// Too late.
     pub sign_ups_closed: &'static str,
-    /// Too many units shared out.
-    pub over_stock_refused: &'static str,
-    /// Ordering too early.
+    /// Ordering before the units are shared out.
     pub undecided: &'static str,
     /// A shop that can't publish.
     pub vendor_not_approved: &'static str,
@@ -193,7 +189,6 @@ impl Strings {
             Refusal::DeadlinePassed => self.deadline_passed,
             Refusal::NotEditable => self.not_editable,
             Refusal::SignUpsClosed => self.sign_ups_closed,
-            Refusal::OverStock => self.over_stock_refused,
             Refusal::Undecided => self.undecided,
             Refusal::VendorNotApproved => self.vendor_not_approved,
             Refusal::Changed => self.changed,

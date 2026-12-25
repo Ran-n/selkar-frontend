@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:02.470763
-+ Revised: 	2026/12/25 16:07:40.385153
++ Revised: 	2026/12/25 18:08:33.049006
 -->
 
 <div align="center">
@@ -42,7 +42,8 @@ Selkar keeps one list that both can see.
 - **You know where you stand.** Each sign-up says whether you are waiting, how many units you got, and whether they are
   at the shop.
 - **You are told.** A notification is waiting when units are shared out, ordered or ready; a computer shows it outside the app too.
-- **Shops share out fairly.** In sign-up order or evenly, with one press, and never more than there is.
+- **Shops see what fits.** They give people what they asked for until units run out, or limit how many each
+  one gets at first, and Selkar works out who gets units.
 - **Changing your mind is fine.** Decline your units until the shop orders them, and somebody else can have them.
 - **Shops are checked.** An administrator approves each one before it can publish.
 
@@ -50,7 +51,7 @@ Selkar doesn't handle money: you pay the shop the way you always have.
 
 <div align="center">
 
-<img src="assets/screenshots/shared-out.svg" alt="A shop's screen on a phone: how many units each buyer gets" width="31%">
+<img src="assets/screenshots/shared-out.svg" alt="A shop's screen on a phone: a closed preorder and the two ways to share out its units" width="31%">
 <img src="assets/screenshots/notices.svg" alt="The list of notifications on a phone" width="31%">
 
 </div>
@@ -136,9 +137,8 @@ with it means sharing some of it, as the [license](LICENSE) says.
 <details>
 <summary><b>I signed up. Are the units mine?</b></summary>
 
-Not yet. When sign-ups close the shop shares out what there is, and you may get fewer than you asked for, or none. A few
-[priority accounts](docs/user-guide.md#some-accounts-have-priority) always get theirs, without taking units already
-granted to you.
+Not yet. When sign-ups close the shop shares out what there is, and you may get fewer than you asked for, or none. Units
+granted to you are never taken away to give them to somebody else.
 </details>
 
 <details>

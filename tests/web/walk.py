@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/24 15:15:35.998022
-Revised: 2026/12/25 16:07:40.896994
+Revised: 2026/12/25 17:58:50.526136
 
 The app in a real browser, from no server to units collected, light and dark, in Galician and English.
 
@@ -15,6 +15,7 @@ import argparse
 import concurrent.futures
 import itertools
 import logging
+import re
 from pathlib import Path
 
 import trade
@@ -156,8 +157,10 @@ def walk_through(browser: Browser, url: str, case: tuple[str, str, str, int], sh
     walk.page.reload()
     walk.sign_out()
     walk.sign_in(email)
-    walk.see("priority")
-    walk.look("10-priority")
+    walk.press("account_tab")
+    walk.see("out")
+    expect(walk.page.get_by_text(re.compile("priorit|priorid", re.IGNORECASE))).to_have_count(0)
+    walk.look("10-account")
     walk.press("shop_tab")
     walk.see("approved")
     trade.trade(walk, url, (number, email))

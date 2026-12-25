@@ -1,14 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:36.680250
-+ Revised: 	2026/12/24 15:15:36.680250
++ Revised: 	2026/12/25 17:58:49.397909
 */
 
 //! Sign-ups: the buyer's own, and all of a preorder for its vendor.
 
 use reqwest::Method;
 use selkar_accounts::Failure;
-use selkar_preorders::{Grant, Reservation};
+use selkar_preorders::{Reservation, Sharing};
 use serde_json::{Value, json};
 
 use crate::{Backend, found};
@@ -54,18 +54,16 @@ impl Backend {
         self.answer(self.request(Method::POST, &path)).await
     }
 
-    /// For its vendor: everyone who signed up, in that order.
+    /// For its vendor: everyone who signed up, by name.
     pub async fn reservations(&self, preorder: i64) -> Result<Vec<Reservation>, Failure> {
-        let query = [("expand", "buyer_account".to_owned())];
         let path = format!("preorders/{preorder}/reservations");
-        self.pages(&path, &query, (usize::MAX, |each: &Reservation| each.id))
-            .await
+        self.pages(&path, &[], (usize::MAX, |each: &Reservation| each.id)).await
     }
 
-    /// For its vendor: shares out units, all of it or nothing.
-    pub async fn allocate(&self, preorder: i64, grants: &[Grant]) -> Result<(), Failure> {
-        let request = self.request(Method::PUT, &format!("preorders/{preorder}/allocation"));
-        self.send(request.json(&json!({ "grants": grants }))).await.map(|_| ())
+    /// For its vendor: shares out the units, this way from now on.
+    pub async fn share_out(&self, preorder: i64, sharing: Sharing) -> Result<(), Failure> {
+        let request = self.request(Method::PUT, &format!("preorders/{preorder}/sharing"));
+        self.send(request.json(&sharing)).await.map(|_| ())
     }
 
     /// For its vendor: marks sign-ups collected or cancels them, all of them or none.

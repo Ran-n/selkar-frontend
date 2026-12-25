@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:36.574280
-+ Revised: 	2026/12/24 15:15:36.574280
++ Revised: 	2026/12/25 17:58:48.895263
 */
 
 //! Where preorders and sign-ups stand.
@@ -65,12 +65,6 @@ impl PreorderStatus {
     pub fn is_final(self) -> bool {
         matches!(self, Self::Fulfilled | Self::Cancelled)
     }
-
-    /// Whether a priority account can still sign up although sign-ups are closed.
-    #[must_use]
-    pub fn takes_priority(self) -> bool {
-        matches!(self, Self::Closed | Self::Ordered | Self::Arrived)
-    }
 }
 
 /// Where a sign-up stands.
@@ -115,11 +109,10 @@ mod tests {
     }
 
     #[test]
-    fn unit_only_final_moves_are_asked_about_and_only_late_ones_take_priority() {
-        use PreorderStatus::{Arrived, Cancelled, Closed, Fulfilled, Ordered};
+    fn unit_only_final_moves_are_asked_about() {
+        use PreorderStatus::{Cancelled, Fulfilled};
         for status in PreorderStatus::ALL {
             assert_eq!(status.is_final(), [Fulfilled, Cancelled].contains(&status));
-            assert_eq!(status.takes_priority(), [Closed, Ordered, Arrived].contains(&status));
         }
         assert!(ReservationStatus::Refused.is_open() && !ReservationStatus::Collected.is_open());
     }

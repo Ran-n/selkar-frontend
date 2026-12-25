@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 17:08:54.302499
-+ Revised: 	2026/12/25 16:18:55.568490
++ Revised: 	2026/12/25 17:58:50.096341
 */
 
 //! The phone's status and navigation bars, which the app draws behind. `packaging/android/MainActivity.kt` answers for
@@ -38,9 +38,11 @@ pub fn use_bars(is_dark_on_top: impl Fn() -> bool + 'static) {
             Theme::Light => "true",
             Theme::System => "matchMedia('(prefers-color-scheme: light)').matches",
         };
+        // the second frame comes after a paint, so the icons never change over a page that isn't there yet
         let top = if is_dark_on_top() { "false" } else { light };
         document::eval(&format!(
-            "window.barIcons = () => window.SelkarBars?.icons({top}, {light}); window.barIcons();"
+            "window.barIcons = () => window.SelkarBars?.icons({top}, {light}); \
+             requestAnimationFrame(() => requestAnimationFrame(() => window.barIcons()));"
         ));
     });
 }

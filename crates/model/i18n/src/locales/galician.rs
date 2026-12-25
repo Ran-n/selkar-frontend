@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:32.977054
-+ Revised: 	2026/12/25 16:07:40.446475
++ Revised: 	2026/12/25 17:58:48.546843
 */
 
 //! Galician.
@@ -32,7 +32,6 @@ pub(crate) static GALICIAN: Strings = Strings {
     to_sign_up: "Aínda non teño conta",
     to_sign_in: "Xa teño conta",
     account: "Conta",
-    priority: "Tes prioridade: sempre recibes as túas unidades, por tarde que te anotes.",
     sign_out: "Pechar sesión",
     sign_out_everywhere: "Pechar sesión en todas partes",
     your_shop: "A túa tenda",
@@ -82,8 +81,7 @@ pub(crate) static GALICIAN: Strings = Strings {
     deadline_passed: "As reservas deben pechar no futuro. Cambia antes a data.",
     not_editable: "Iso xa non se pode cambiar así, porque as reservas xa se abriron.",
     sign_ups_closed: "As reservas están pechadas.",
-    over_stock_refused: "Non quedan tantas unidades.",
-    undecided: "Antes tes que decidir sobre todas as reservas.",
+    undecided: "Antes tes que repartir as unidades.",
     vendor_not_approved: "A túa tenda ten que estar aprobada para facer isto.",
     settings: SettingsStrings {
         settings: "Axustes",
@@ -168,6 +166,10 @@ pub(crate) static GALICIAN: Strings = Strings {
             said: "{0}: esta vez non che tocou ningunha",
             name: "Non che toca ningunha unidade",
         },
+        share_changed: KindStrings {
+            said: "{0}: as túas unidades pasan a ser {1}",
+            name: "Cambia o número das túas unidades",
+        },
         sign_up_cancelled: KindStrings {
             said: "{0}: a tenda cancelou a túa reserva",
             name: "A tenda cancela a túa reserva",
@@ -191,14 +193,6 @@ pub(crate) static GALICIAN: Strings = Strings {
         declined: KindStrings {
             said: "{0}: alguén renunciou ás súas unidades",
             name: "Alguén renuncia ás súas unidades",
-        },
-        late_priority: KindStrings {
-            said: "{0}: unha conta prioritaria reservou co prazo pechado",
-            name: "Unha conta prioritaria reserva fóra de prazo",
-        },
-        over_stock: KindStrings {
-            said: "{0}: as contas prioritarias superaron o teu total. Consegue máis unidades",
-            name: "As contas prioritarias superan o teu total",
         },
         shop_approved: KindStrings {
             said: "Aprobaron a túa tenda. Xa podes publicar prevendas",
@@ -249,7 +243,7 @@ pub(crate) static GALICIAN: Strings = Strings {
         sign_me_up: "Reservar",
         change: "Cambiar",
         cancel_sign_up: "Cancelar a miña reserva",
-        you_asked: "Pediches {0}. A tenda decidirá cando pechen as reservas.",
+        you_asked: "Pediches {0}. A tenda decide despois de pechar as reservas.",
         you_got: "Tocáronche {0} de {1}",
         you_got_none: "Esta vez non che tocou ningunha",
         you_have: "Xa tes as túas {0}",
@@ -258,7 +252,7 @@ pub(crate) static GALICIAN: Strings = Strings {
         yes: "Si, adiante",
         no: "Non, déixao así",
         too_late: "As reservas están pechadas.",
-        priority_late: "Tes prioridade: aínda recibes as túas unidades.",
+        still_time: "Aínda podes reservar: as unidades están sen repartir.",
         own: "Esta prevenda é túa.",
         waiting: "Á espera da tenda",
         granted: "Concedidas {0} de {1}",
@@ -289,8 +283,6 @@ pub(crate) static GALICIAN: Strings = Strings {
         create: "Crear borrador",
         none_yours: "Aquí non tes prevendas.",
         granted_units: "{0} concedidas",
-        over_stock: "Consegue {0} unidades por riba do teu total: as contas prioritarias sempre reciben as súas.",
-        units_range: "Entre {0} e {1}",
         to_open: "Abrir as reservas",
         to_closed: "Pechar xa as reservas",
         to_ordered: "Marcar como encargada",
@@ -301,21 +293,18 @@ pub(crate) static GALICIAN: Strings = Strings {
         sure_cancelled: "Cancelar esta prevenda e todas as súas reservas? Non se pode desfacer.",
         buyers_note: "Nota para quen reservou (opcional)",
         share_out: "Repartir as unidades",
-        no_limit: "Non hai límite de unidades.",
-        units_left: "Unidades que quedan: {0}",
-        units_over: "Unidades de máis: {0}",
-        first_come: "Por orde de reserva",
-        evenly: "A partes iguais",
+        who_shares: "Selkar calcula a quen lle tocan unidades.",
+        as_asked: "Darlle a cada quen o que pediu, ata que se acaben as unidades",
+        limited: "Darlle primeiro a cada persoa ata un límite, para que cheguen a máis xente",
+        limit: "Unidades por persoa ao principio",
+        shares_follow: "Podes cambialo ata que cheguen as unidades. Cando cambia o total ou alguén marcha, o reparto faise de novo e avísase a quen lle cambie a súa parte.",
         confirm: "Confirmar",
-        priority_mark: "Prioridade",
         asks_for: "Pide {0}",
-        units_for: "Unidades para {0}",
         buyers: "Quen reservou",
         nobody: "Aínda non reservou ninguén.",
         all_of_them: "Seleccionar todas",
         mark_collected: "Marcar como recollidas",
         cancel_some: "Cancelar cunha nota",
         cancel_some_sure: "Cancelar as reservas seleccionadas?",
-        signed_up_on: "Reservou o {0}",
     },
 };

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:37.565789
-+ Revised: 	2026/12/24 15:36:26.916238
++ Revised: 	2026/12/25 17:58:50.055019
 */
 
 //! Your preorders: a filter by status that is remembered, one row each, and a new draft in place.
@@ -29,6 +29,7 @@ pub(crate) fn Preorders(shop: i64, onopen: EventHandler<i64>) -> Element {
     let list = use_loaded(move || {
         let wanted = Wanted {
             statuses: PreorderStatus::parse(&status.read()).into_iter().collect(),
+            can_sign_up: false,
             vendor: Some(shop),
             search: String::new(),
         };

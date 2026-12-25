@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:46:33.766558
-+ Revised: 	2026/12/24 16:57:32.785097
++ Revised: 	2026/12/25 17:58:49.885557
 */
 
 //! Notices outside the app: this computer's notifications for what is new, and the phone's place on the server.
@@ -29,12 +29,13 @@ pub(crate) struct Outside {
 pub(crate) fn said(texts: &Strings, entry: &Notification) -> String {
     let preorder = entry.preorder.as_ref().and_then(|preorder| preorder.whole());
     let title = preorder.map(|preorder| preorder.title.as_str()).unwrap_or_default();
-    texts.notices.said(entry.kind, title)
+    let units = entry.quantity.map(|quantity| quantity.to_string()).unwrap_or_default();
+    texts.notices.said(entry.kind, (title, &units))
 }
 
 impl Outside {
     pub(crate) fn start(backend: Backend, texts: &'static Strings, account: i64) -> Self {
-        let kinds = NotificationKind::ALL.map(|kind| (kind.as_str(), texts.notices.said(kind, "{0}")));
+        let kinds = NotificationKind::ALL.map(|kind| (kind.as_str(), texts.notices.said(kind, ("{0}", "{1}"))));
         let mut words: serde_json::Map<_, _> = kinds
             .into_iter()
             .map(|(name, text)| (name.into(), json!(text)))

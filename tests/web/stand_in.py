@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/24 14:19:15.605211
-Revised: 2026/12/24 16:05:15.706609
+Revised: 2026/12/25 17:58:50.376903
 
 A stand-in for selkar-backend, in memory: just enough of its API (docs/api.md there) to walk through the app.
 """
@@ -16,7 +16,7 @@ from trade_stand_in import Trade
 
 Answer = tuple[int, Any, str | None]  # status, body, session cookie to set ("" ends it)
 COOKIE = "__Host-selkar"
-_FIELDS = ("id", "email", "display_name", "kind", "is_admin")
+_FIELDS = ("id", "email", "display_name", "is_admin")
 
 
 def _error(status: int, code: str) -> Answer:
@@ -106,7 +106,7 @@ class StandIn:
             return 200, {"data": [shop for shop in self.shops.values() if shop["status"] == query["status"]]}, None
         if route == "GET /admin/accounts":
             account = self.accounts.get(query["email"].strip().lower())
-            return (200, self.shown(account), None) if account else _error(404, "not_found")
+            return (200, self.whole(account), None) if account else _error(404, "not_found")
         number = int(re.search(r"\d+", route)[0])
         if "/vendors/" in route:
             self.shops[number].update(status=body["status"], status_note=body["note"] or None)
@@ -114,8 +114,13 @@ class StandIn:
             return 200, self.shops[number], None
         account = next(account for account in self.accounts.values() if account["id"] == number)
         account["kind"] = body["kind"]
-        return 200, self.shown(account), None
+        return 200, self.whole(account), None
 
     @staticmethod
     def shown(account: dict) -> dict:
         return {field: account[field] for field in _FIELDS}
+
+    @classmethod
+    def whole(cls, account: dict) -> dict:
+        """As admins see it."""
+        return cls.shown(account) | {"kind": account["kind"]}

@@ -1,18 +1,27 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 17:08:55.745746
-+ Revised: 	2026/12/25 16:07:40.859735
++ Revised: 	2026/12/25 18:17:44.982736
 -->
 
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="46 58 424 380" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <!-- "what's yours is on the wagon": a Galician cart with its plank wheel, loaded, on its way to the right. The wheel
-       stands on the drawing's lower edge, so that the first screen can put it on the road -->
-  <g fill="#e0a070">
-    <rect x="102" y="58" width="116" height="106" rx="12"/>
-    <rect x="232" y="96" width="96" height="68" rx="12"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="48 96 428 342" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- "what's yours is on the wagon": a Galician cart from the side, loaded, on its way to the right. As on a real one the
+       bed lies on the axle, just above the middle of the plank wheel, which stands before it, and goes on straight as the
+       pole. The side of planks between two posts holds the packs in; what it hides of them isn't drawn, so that the gap
+       above it is as clear as the one the mask keeps round the wheel, also small and in one colour. draw.py draws only the top
+       plank for the smallest icons. The wheel stands on the drawing's lower edge, so that the first screen can put it on
+       the road -->
+  <mask id="behind-the-wheel" maskUnits="userSpaceOnUse" x="48" y="96" width="428" height="342">
+    <path fill="#fff" d="M48 96h428v342H48z"/>
+    <circle cx="214" cy="326" r="126" fill="#000"/>
+  </mask>
+  <path fill="#e0a070" d="M94 150v-44a10 10 0 0 1 10-10h110a10 10 0 0 1 10 10v44zM232 150v-16a10 10 0 0 1 10-10h104a10 10 0 0 1 10 10v16z"/>
+  <path fill="#a9673a" d="M148 96h22v34l-11-9-11 9zM283 124h22v26h-22z"/>
+  <g mask="url(#behind-the-wheel)">
+    <path class="planks" fill="#f1ece1" d="M74 160H376V200H74zM74 212H376V252H74zM74 264H376V291H74z"/>
+    <path stroke="#f1ece1" stroke-width="28" d="M64 291H460"/>
+    <path stroke="#f1ece1" stroke-width="24" d="M74 291V120M376 291V120"/>
   </g>
-  <path fill="#a9673a" d="M148 58h24v40l-12-9-12 9zM269 96h22v30l-11-8-11 8z"/>
-  <path stroke="#f1ece1" stroke-width="28" d="M60 108 L78 188 H354 L374 118 M354 188 L456 220"/>
   <g class="wheel">
     <path fill="#f1ece1" fill-rule="evenodd" d="M214 214a112 112 0 1 0 0 224a112 112 0 1 0 0-224zM176 262v128a76 76 0 0 1 0-128zM252 262v128a76 76 0 0 0 0-128z"/>
     <circle cx="214" cy="326" r="19" fill="#e0a070"/>

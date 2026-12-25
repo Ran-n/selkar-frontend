@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:46:32.351457
-+ Revised: 	2026/12/24 16:05:16.557602
++ Revised: 	2026/12/25 17:58:49.583685
 */
 
 use selkar_notifications::NotificationKind;
@@ -19,10 +19,15 @@ async fn the_list_comes_with_its_preorders_and_a_count() {
     let unread = contract(include_str!("../../../../../contract/notifications-unread.json"));
     mount(&server, on("GET /me/notifications/unread"), answer(200, unread)).await;
     let found = backend.notifications(20).await.unwrap();
-    assert_eq!(found[0].kind, NotificationKind::PreorderCancelled);
+    let news: Vec<_> = found.iter().map(|entry| (entry.kind, entry.quantity)).collect();
+    let expected = [
+        (NotificationKind::ShareChanged, Some(2)),
+        (NotificationKind::PreorderCancelled, None),
+    ];
+    assert_eq!(news, expected);
     let preorder = found[0].preorder.as_ref().and_then(|preorder| preorder.whole());
     assert_eq!(preorder.unwrap().title, "Caixa");
-    assert_eq!(backend.unread().await, Ok(1));
+    assert_eq!(backend.unread().await, Ok(2));
 }
 
 #[tokio::test]

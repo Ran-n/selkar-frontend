@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:46:32.161871
-+ Revised: 	2026/12/24 16:05:16.389952
++ Revised: 	2026/12/25 17:58:48.739865
 */
 
 //! What people are told: the entries of their list, where each leads, and when to look for new ones.
@@ -28,6 +28,8 @@ pub struct Notification {
     pub kind: NotificationKind,
     /// To which preorder.
     pub preorder: Option<Link<Preorder>>,
+    /// The units you get now, when that is the news.
+    pub quantity: Option<i32>,
     /// When.
     pub created_at: Timestamp,
     /// When it was read, if it was.

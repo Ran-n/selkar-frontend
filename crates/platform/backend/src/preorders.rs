@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:36.625439
-+ Revised: 	2026/12/24 15:36:24.976772
++ Revised: 	2026/12/25 17:58:49.199029
 */
 
 //! Preorders: listing and reading for everyone, writing and moving for their vendor.
@@ -18,6 +18,8 @@ use crate::{Backend, List};
 pub struct Wanted {
     /// Only those that stand at one of these; empty for all.
     pub statuses: Vec<PreorderStatus>,
+    /// Only those the account can sign up for.
+    pub can_sign_up: bool,
     /// Only this shop's.
     pub vendor: Option<i64>,
     /// Only those with this in their title or their shop's name.
@@ -30,6 +32,9 @@ impl Wanted {
         if !self.statuses.is_empty() {
             let names: Vec<_> = self.statuses.iter().map(|status| status.as_str()).collect();
             query.push(("status", names.join(",")));
+        }
+        if self.can_sign_up {
+            query.push(("can_sign_up", "true".to_owned()));
         }
         query.extend(self.vendor.map(|vendor| ("vendor", vendor.to_string())));
         if !self.search.trim().is_empty() {

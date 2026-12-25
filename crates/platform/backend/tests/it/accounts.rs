@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 14:19:14.971844
-+ Revised: 	2026/12/24 14:19:14.971844
++ Revised: 	2026/12/25 17:58:49.487604
 */
 
 //! Signing in and out, and where the token goes.
@@ -14,7 +14,7 @@ use serde_json::json;
 use wiremock::matchers::{body_json, body_partial_json, header, query_param};
 use wiremock::{MockServer, ResponseTemplate};
 
-use crate::support::{Memory, SHORT, answer, app, error, on, signed_in, someone};
+use crate::support::{Memory, SHORT, answer, app, contract, error, on, signed_in, someone};
 
 const EMAIL: &str = "someone@example.org";
 const PASSWORD: &str = "correct horse battery";
@@ -47,7 +47,7 @@ async fn server() -> MockServer {
 async fn signing_in_keeps_the_token_for_the_next_run() {
     let (server, store) = (server().await, Arc::new(Memory::default()));
     let account = app(&server, &store).sign_in(EMAIL, PASSWORD).await.unwrap();
-    assert_eq!((account.id, account.kind), (1, AccountKind::Standard));
+    assert_eq!(account.id, 1);
     assert_eq!(store.now().as_deref(), Some("t0ken"));
     assert_eq!(app(&server, &store).resume().await, Ok(Some(account)));
 }
@@ -192,20 +192,22 @@ async fn the_web_asks_for_a_cookie_and_never_sees_a_token() {
 async fn admins_find_accounts_and_change_their_type() {
     let (server, store) = (MockServer::start().await, Arc::new(Memory::default()));
     let find = on("GET /admin/accounts").and(query_param("email", "a+b@example.org"));
-    find.respond_with(answer(200, someone())).mount(&server).await;
+    let whole = contract(include_str!("../../../../../contract/account-for-admin.json"));
+    find.respond_with(answer(200, whole.clone())).mount(&server).await;
     on("GET /admin/accounts")
         .respond_with(error(404, "not_found"))
         .with_priority(9)
         .mount(&server)
         .await;
-    let mut changed = someone();
+    let mut changed = whole;
     changed["kind"] = json!("priority");
     let change = on("PATCH /admin/accounts/1").and(body_json(json!({ "kind": "priority" })));
     change.respond_with(answer(200, changed)).mount(&server).await;
     let backend = app(&server, &store);
     assert_eq!(backend.find_account("nobody@example.org").await, Ok(None));
-    let account = backend.find_account("a+b@example.org").await.unwrap().unwrap();
-    let account = backend.set_kind(account.id, account.kind.other()).await.unwrap();
+    let found = backend.find_account("a+b@example.org").await.unwrap().unwrap();
+    assert_eq!(found.kind, AccountKind::Standard);
+    let account = backend.set_kind(found.account.id, found.kind.other()).await.unwrap();
     assert_eq!(
         (account.kind, account.kind.other()),
         (AccountKind::Priority, AccountKind::Standard)

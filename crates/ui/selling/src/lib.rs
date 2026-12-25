@@ -1,16 +1,16 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:37.473899
-+ Revised: 	2026/12/24 15:15:37.473899
++ Revised: 	2026/12/25 17:58:49.966255
 */
 
 //! For vendors: your shop, its preorders, and who gets the units.
 
-mod allocation;
 mod buyers;
 mod form;
 mod one;
 mod preorders;
+mod sharing;
 mod shop;
 mod steps;
 

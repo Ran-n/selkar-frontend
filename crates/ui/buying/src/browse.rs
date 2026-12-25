@@ -1,24 +1,23 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:36.833265
-+ Revised: 	2026/12/24 15:36:26.036353
++ Revised: 	2026/12/25 17:58:49.801368
 */
 
 //! The open preorders, with a search and a filter by shop. Both are remembered.
 
 use dioxus::prelude::*;
-use selkar_accounts::AccountKind;
 use selkar_backend_client::{Backend, Wanted};
 use selkar_i18n::fill;
 use selkar_preorders::{Preorder, PreorderStatus};
 use selkar_ui_shared::{
-    Asked, Button, Field, FieldKind, StatusChip, Trouble, Weight, moment_text, use_account, use_lang, use_loaded,
-    use_remembered, use_strings,
+    Asked, Button, Field, FieldKind, StatusChip, Trouble, Weight, moment_text, use_lang, use_loaded, use_remembered,
+    use_strings,
 };
 
 use crate::STEP;
 
-/// The preorders one can sign up for: the open ones, and with priority also those that closed.
+/// The preorders one can sign up for.
 #[component]
 pub fn Browse(onopen: EventHandler<i64>) -> Element {
     let texts = use_strings();
@@ -28,14 +27,12 @@ pub fn Browse(onopen: EventHandler<i64>) -> Element {
     let mut shop = use_remembered("browse.shop", "");
     let written = use_signal(|| search.peek().clone());
     let mut count = use_signal(|| STEP);
-    let has_priority = use_account().is_some_and(|account| account.kind == AccountKind::Priority);
     let list = use_loaded(move || {
-        let can_join =
-            |status: &PreorderStatus| *status == PreorderStatus::Open || (has_priority && status.takes_priority());
         let wanted = Wanted {
-            statuses: PreorderStatus::ALL.into_iter().filter(can_join).collect(),
+            can_sign_up: true,
             vendor: shop.read().split_once(' ').and_then(|(id, _)| id.parse().ok()),
             search: search(),
+            ..Wanted::default()
         };
         let (backend, count) = (backend.clone(), count());
         async move { backend.preorders(&wanted, count).await }

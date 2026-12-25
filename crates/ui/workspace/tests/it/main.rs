@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:35.216718
-+ Revised: 	2026/12/25 16:07:40.751239
++ Revised: 	2026/12/25 17:58:50.135734
 */
 
 //! Which screen the shell shows, and what is on it. The clicks and the typing are tested in a real browser (tests/web).
@@ -80,8 +80,7 @@ async fn room_with(room: &str, (base, token): (String, Option<&'static str>), wa
 /// A server where someone with `account`'s traits is signed in.
 async fn server(account: Value, vendor: Option<Value>) -> MockServer {
     let server = MockServer::start().await;
-    let (kind, is_admin) = (&account["kind"], &account["is_admin"]);
-    let me = json!({ "id": 7, "email": "a@example.org", "display_name": "Uxía", "kind": kind, "is_admin": is_admin });
+    let me = json!({ "id": 7, "email": "a@example.org", "display_name": "Uxía", "is_admin": account["is_admin"] });
     let missing = json!({ "error": { "code": "not_found", "message": "" } });
     let vendor = match vendor {
         Some(vendor) => ResponseTemplate::new(200).set_body_json(vendor),
@@ -115,17 +114,13 @@ async fn an_account_sees_itself_and_an_offer_to_open_a_shop() {
     room_with("shop", (server.uri(), Some("t0ken")), |texts| texts.open_shop).await;
     let html = room_with("account", (server.uri(), Some("t0ken")), |texts| texts.sign_out).await;
     assert!(html.contains("Uxía") && html.contains("a@example.org"), "{html}");
-    assert!(
-        !html.contains(texts().admin) && !html.contains(texts().priority),
-        "{html}"
-    );
+    assert!(!html.contains(texts().admin), "{html}");
 }
 
 #[tokio::test]
-async fn a_priority_account_is_told_and_an_admin_gets_the_way_there() {
-    let server = server(json!({ "kind": "priority", "is_admin": true }), None).await;
-    let html = room_with("account", (server.uri(), Some("t0ken")), |texts| texts.priority).await;
-    assert!(html.contains(texts().admin), "{html}");
+async fn an_admin_gets_the_way_to_their_screen() {
+    let server = server(json!({ "is_admin": true }), None).await;
+    room_with("account", (server.uri(), Some("t0ken")), |texts| texts.admin).await;
 }
 
 #[tokio::test]
@@ -188,9 +183,13 @@ async fn the_bell_counts_and_the_list_says_what_happened() {
         Mock::given(path(route)).respond_with(reply).mount(&server).await;
     }
     let html = room_with("notices", (server.uri(), Some("t0ken")), |texts| texts.notices.read_all).await;
-    let said = texts().notices.said(NotificationKind::PreorderCancelled, "Caixa");
-    assert!(html.contains(&said), "{html}");
-    let bell = selkar_i18n::fill(texts().notices.unread, &["1"]);
+    for (kind, units) in [
+        (NotificationKind::ShareChanged, "2"),
+        (NotificationKind::PreorderCancelled, ""),
+    ] {
+        assert!(html.contains(&texts().notices.said(kind, ("Caixa", units))), "{html}");
+    }
+    let bell = selkar_i18n::fill(texts().notices.unread, &["2"]);
     assert!(html.contains(&bell), "{html}");
 }
 
@@ -224,7 +223,7 @@ async fn the_settings_are_there_with_and_without_an_account() {
 }
 
 fn buyer() -> Value {
-    json!({ "kind": "standard", "is_admin": false })
+    json!({ "is_admin": false })
 }
 
 fn texts() -> &'static Strings {

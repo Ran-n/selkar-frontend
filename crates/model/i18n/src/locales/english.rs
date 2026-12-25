@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:32.868414
-+ Revised: 	2026/12/25 16:07:40.415176
++ Revised: 	2026/12/25 17:58:48.508639
 */
 
 //! English.
@@ -32,7 +32,6 @@ pub(crate) static ENGLISH: Strings = Strings {
     to_sign_up: "I don't have an account yet",
     to_sign_in: "I already have an account",
     account: "Account",
-    priority: "You have priority: you always get your units, however late you sign up.",
     sign_out: "Sign out",
     sign_out_everywhere: "Sign out everywhere",
     your_shop: "Your shop",
@@ -82,8 +81,7 @@ pub(crate) static ENGLISH: Strings = Strings {
     deadline_passed: "Sign-ups must close in the future. Change the date first.",
     not_editable: "That can't change to this any more, because sign-ups have opened.",
     sign_ups_closed: "Sign-ups are closed.",
-    over_stock_refused: "There aren't that many units left.",
-    undecided: "Decide about every sign-up first.",
+    undecided: "Share out the units first.",
     vendor_not_approved: "Your shop must be approved to do this.",
     settings: SettingsStrings {
         settings: "Settings",
@@ -168,6 +166,10 @@ pub(crate) static ENGLISH: Strings = Strings {
             said: "{0}: you didn't get any units this time",
             name: "You don't get any units",
         },
+        share_changed: KindStrings {
+            said: "{0}: you now get {1}",
+            name: "Your number of units changes",
+        },
         sign_up_cancelled: KindStrings {
             said: "{0}: the shop cancelled your sign-up",
             name: "The shop cancels your sign-up",
@@ -191,14 +193,6 @@ pub(crate) static ENGLISH: Strings = Strings {
         declined: KindStrings {
             said: "{0}: a buyer declined their units",
             name: "A buyer declines",
-        },
-        late_priority: KindStrings {
-            said: "{0}: a priority account signed up after closing",
-            name: "A priority account signs up late",
-        },
-        over_stock: KindStrings {
-            said: "{0}: priority accounts went over your total. Get more units",
-            name: "Priority goes over your total",
         },
         shop_approved: KindStrings {
             said: "Your shop was approved. You can publish preorders",
@@ -249,7 +243,7 @@ pub(crate) static ENGLISH: Strings = Strings {
         sign_me_up: "Sign me up",
         change: "Change",
         cancel_sign_up: "Cancel my sign-up",
-        you_asked: "You asked for {0}. The shop will decide when sign-ups close.",
+        you_asked: "You asked for {0}. The shop decides after sign-ups close.",
         you_got: "You got {0} of {1}",
         you_got_none: "You didn't get any this time",
         you_have: "You have your {0}",
@@ -258,7 +252,7 @@ pub(crate) static ENGLISH: Strings = Strings {
         yes: "Yes, go on",
         no: "No, leave it",
         too_late: "Sign-ups are closed.",
-        priority_late: "You have priority: you still get your units.",
+        still_time: "You can still sign up: the units aren't shared out yet.",
         own: "This is your own preorder.",
         waiting: "Waiting for the shop",
         granted: "Granted {0} of {1}",
@@ -289,8 +283,6 @@ pub(crate) static ENGLISH: Strings = Strings {
         create: "Create draft",
         none_yours: "You have no preorders here.",
         granted_units: "{0} granted",
-        over_stock: "Get {0} more than your total: priority accounts always get their units.",
-        units_range: "Between {0} and {1}",
         to_open: "Open sign-ups",
         to_closed: "Close sign-ups now",
         to_ordered: "Mark as ordered",
@@ -301,21 +293,18 @@ pub(crate) static ENGLISH: Strings = Strings {
         sure_cancelled: "Cancel this preorder and all its sign-ups? This can't be undone.",
         buyers_note: "Note for the buyers (optional)",
         share_out: "Share out the units",
-        no_limit: "There's no limit of units.",
-        units_left: "Units left: {0}",
-        units_over: "Too many units: {0} over",
-        first_come: "In sign-up order",
-        evenly: "Share evenly",
+        who_shares: "Selkar works out who gets units.",
+        as_asked: "Give people what they asked for, until units run out",
+        limited: "Give each person up to a limit first, so that more people get some",
+        limit: "Units for each person at first",
+        shares_follow: "You can change this until the units arrive. When the total changes or somebody leaves, the shares are worked out again, and whoever's share changes is told.",
         confirm: "Confirm",
-        priority_mark: "Priority",
         asks_for: "Asks for {0}",
-        units_for: "Units for {0}",
         buyers: "Who signed up",
         nobody: "Nobody has signed up yet.",
         all_of_them: "Select all",
         mark_collected: "Mark as collected",
         cancel_some: "Cancel with a note",
         cancel_some_sure: "Cancel the selected sign-ups?",
-        signed_up_on: "Signed up on {0}",
     },
 };

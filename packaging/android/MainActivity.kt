@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:15.950448
-+ Revised: 	2026/12/25 16:18:55.685165
++ Revised: 	2026/12/25 17:58:50.254371
 */
 
 package dev.dioxus.main
@@ -352,7 +352,7 @@ class PushService : FirebaseMessagingService() {
         if (kept.account == null || message.data["account"] != kept.account) return
         val words = JSONObject(kept.words ?: return)
         val said = words.optString(message.data["kind"] ?: "", words.getString("other"))
-        val text = said.replace("{0}", message.data["title"] ?: "")
+        val text = said.replace("{1}", message.data["quantity"] ?: "").replace("{0}", message.data["title"] ?: "")
         val id = message.data["notification"]?.hashCode() ?: 0
         val manager = NotificationManagerCompat.from(this)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

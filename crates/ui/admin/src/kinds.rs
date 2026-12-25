@@ -1,13 +1,13 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 14:19:15.309417
-+ Revised: 	2026/12/24 14:19:15.309417
++ Revised: 	2026/12/25 17:58:49.736408
 */
 
 //! Finding an account by its email, and giving it priority or taking it away.
 
 use dioxus::prelude::*;
-use selkar_accounts::{Account, AccountKind};
+use selkar_accounts::{AccountKind, WholeAccount};
 use selkar_backend_client::Backend;
 use selkar_ui_shared::{Button, Field, FieldKind, Problem, Weight, use_failure, use_strings};
 
@@ -17,7 +17,7 @@ pub(crate) fn Kinds() -> Element {
     let backend = use_context::<Backend>();
     let (failure, note) = use_failure();
     let email = use_signal(String::new);
-    let mut found = use_signal(|| None::<Option<Account>>);
+    let mut found = use_signal(|| None::<Option<WholeAccount>>);
     let mut busy = use_signal(|| false);
     let find = move |event: FormEvent| {
         event.prevent_default();
@@ -43,10 +43,10 @@ pub(crate) fn Kinds() -> Element {
                 p { class: "soft", role: "status", {texts.no_account} }
             }
             // a list of one: its key makes a new row for another account, so a late answer about the last one is dropped
-            for account in found().flatten() {
+            for whole in found().flatten() {
                 Kind {
-                    key: "{account.id}",
-                    account,
+                    key: "{whole.account.id}",
+                    whole,
                     onchanged: move |account| found.set(Some(Some(account))),
                 }
             }
@@ -55,12 +55,13 @@ pub(crate) fn Kinds() -> Element {
 }
 
 #[component]
-fn Kind(account: Account, onchanged: EventHandler<Account>) -> Element {
+fn Kind(whole: WholeAccount, onchanged: EventHandler<WholeAccount>) -> Element {
     let texts = use_strings();
     let backend = use_context::<Backend>();
     let (failure, note) = use_failure();
     let mut busy = use_signal(|| false);
-    let (id, other) = (account.id, account.kind.other());
+    let WholeAccount { account, kind } = whole;
+    let (id, other) = (account.id, kind.other());
     let change = move |()| {
         let backend = backend.clone();
         spawn(async move {
@@ -73,7 +74,7 @@ fn Kind(account: Account, onchanged: EventHandler<Account>) -> Element {
             }
         });
     };
-    let (class, kind, action) = match account.kind {
+    let (class, name, action) = match kind {
         AccountKind::Standard => ("chip", texts.is_standard, texts.give_priority),
         AccountKind::Priority => ("chip good", texts.is_priority, texts.take_priority),
     };
@@ -81,7 +82,7 @@ fn Kind(account: Account, onchanged: EventHandler<Account>) -> Element {
         article { class: "row",
             p { class: "strong", {account.display_name} }
             p { class: "soft", {account.email} }
-            p { class, role: "status", {kind} }
+            p { class, role: "status", {name} }
             Problem { failure: failure() }
             Button { label: action, weight: Weight::Plain, disabled: busy(), onclick: change }
         }

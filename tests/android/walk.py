@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/24 12:22:22.794160
-Revised: 2026/12/25 16:18:55.722848
+Revised: 2026/12/25 18:22:14.321823
 
 The real Android app on an emulator, light and dark: no server, signing in, and staying signed in when it is closed.
 
@@ -275,7 +275,7 @@ class Pushes:
 def push(walk: Walk, number: int) -> None:
     """With the app closed, in the background, for somebody else, and after signing out."""
     phone, pushes = walk.phone, Pushes(walk, f"d{number}@example.org")
-    first, second = f"Caixa {number}", f"Outra b{number}@example.org"
+    first, second = trade.TITLE.format(number), trade.WAITING.format(f"b{number}@example.org")
     phone.shell("input keyevent KEYCODE_HOME")
     wait(lambda: not phone.shell(f"am kill {PACKAGE}; pidof {PACKAGE} || true").strip(), "the app is closed")
     # the made-up project never gives a token

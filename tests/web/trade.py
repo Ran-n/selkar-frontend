@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/24 15:15:40.478418
-Revised: 2026/12/24 20:54:22.306389
+Revised: 2026/12/25 17:58:50.437343
 
 One preorder from its draft until its units are collected, and one that a buyer declines.
 
@@ -16,8 +16,9 @@ from people import Person
 from playwright.sync_api import expect
 from walker import PASSWORD, Walk
 
-# what the preorders are called: the one followed, by the walk's number, and the one declined, by its buyer
-TITLE, OTHER = "Caixa {}", "Outra {}"
+# what the preorders are called: the one followed, by the walk's number, and by their buyer the one declined and the one
+# that waits to be shared out
+TITLE, OTHER, WAITING = "Caixa {}", "Outra {}", "Terceira {}"
 
 
 def write_draft(walk: Walk, title: str) -> None:
@@ -49,8 +50,10 @@ def sign_up(walk: Walk, title: str) -> None:
 
 
 def share_out(walk: Walk) -> None:
-    """The vendor cancels one sign-up, closes, tries too many units, and shares out what there is."""
+    """The vendor cancels one sign-up, closes, and shares out the units one way and then the other."""
     walk.press("refresh")
+    names = walk.page.locator("article.row").all_inner_texts()
+    assert [name.split()[0] for name in names] == ["Iago", "Noa", "Uxía"], names
     walk.page.get_by_role("checkbox", name="Iago").check()
     walk.press("cancel_some")
     walk.write("buyers_note", "Non chega")
@@ -59,17 +62,22 @@ def share_out(walk: Walk) -> None:
     expect(walk.page.get_by_text(walk.texts["yes"])).to_have_count(0)
     walk.press("close_it")
     walk.see("share")
-    units = walk.page.get_by_role("textbox", name="Uxía B")
-    units.fill("3")
-    walk.see("too_many")
-    expect(walk.page.get_by_role("button", name=walk.texts["confirm"], exact=True)).to_be_disabled()
-    walk.look("16-too-many")
-    walk.press("in_order")
-    expect(walk.page.get_by_role("textbox", name="Uxía B")).to_have_value("2")
-    walk.see("left_none")
-    walk.look("17-shared-out")
-    walk.press("confirm")
+    walk.see("who")
+    confirm = walk.page.get_by_role("button", name=walk.texts["confirm"], exact=True)
+    walk.page.get_by_role("radio", name=walk.texts["limited"]).check()
+    limit = walk.page.get_by_role("textbox", name=walk.texts["limit"])
+    limit.fill("0")
+    expect(confirm).to_be_disabled()
+    limit.fill("1")
+    walk.look("16-limit")
+    confirm.click()
+    walk.see("one_of_four")
+    expect(confirm).to_be_disabled()
+    walk.page.get_by_role("radio", name=walk.texts["as_asked"]).check()
+    confirm.click()
     walk.see("partly")
+    expect(confirm).to_be_disabled()
+    walk.look("17-shared-out")
 
 
 def hand_over(walk: Walk) -> None:
@@ -86,18 +94,16 @@ def hand_over(walk: Walk) -> None:
     walk.look("20-finished")
 
 
-def granted(vendor: Person, buyer: Person) -> str:
-    """The title of another preorder, closed, with two units for `buyer`."""
-    title = OTHER.format(buyer.email)
+def closed(vendor: Person, buyer: Person, title: str) -> int:
+    """Another preorder, closed, for which `buyer` asked for two units."""
     closes_at = (datetime.now(UTC) + timedelta(days=7)).isoformat()
     terms = {"title": title, "description": "", "total_quantity": None, "max_per_buyer": 2, "closes_at": closes_at}
     terms |= {"unit_price_cents": None, "currency": None, "expected_on": None}
     number = vendor.ask("POST /preorders", terms)["id"]
     vendor.ask(f"POST /preorders/{number}/status", {"status": "open", "note": ""})
-    sign_up = buyer.ask(f"PUT /preorders/{number}/reservation", {"quantity": 2})["id"]
+    buyer.ask(f"PUT /preorders/{number}/reservation", {"quantity": 2})
     vendor.ask(f"POST /preorders/{number}/status", {"status": "closed", "note": ""})
-    vendor.ask(f"PUT /preorders/{number}/allocation", {"grants": [{"reservation": sign_up, "quantity": 2}]})
-    return title
+    return number
 
 
 def decline(walk: Walk, title: str) -> None:
@@ -116,13 +122,14 @@ def decline(walk: Walk, title: str) -> None:
 
 def read_notices(walk: Walk, title: str) -> None:
     """The bell counts what happened; an entry leads to its preorder, and the rest are marked read at once."""
-    walk.press("bell_4")
+    walk.press("bell_5")
+    expect(walk.page.get_by_text(walk.texts["now_two"].format(title), exact=True)).to_be_visible()
     entry = walk.page.get_by_role("button").filter(has_text=walk.texts["has_arrived"].format(title))
     expect(entry).to_be_visible()
     walk.look("25-notices")
     entry.click()
     expect(walk.page.get_by_role("heading", name=title, exact=True)).to_be_visible()
-    walk.press("bell_3")
+    walk.press("bell_4")
     walk.press("read_all")
     walk.press("bell")
     expect(walk.page.locator(".entry.new")).to_have_count(0)
@@ -138,17 +145,21 @@ def read_notices(walk: Walk, title: str) -> None:
     expect(switch).not_to_be_checked()
 
 
-def come_late(walk: Walk, title: str) -> None:
-    """An account with priority finds a preorder that closed, signs up, and has its units at once."""
+def come_late(walk: Walk, shared: str, title: str) -> None:
+    """An account with priority signs up for a preorder that closed, but not for one that is shared out."""
     walk.press("preorders_tab")
+    walk.write("search", shared)
+    walk.press("find")
+    walk.see("none")
     walk.write("search", title)
     walk.press("find")
     walk.page.get_by_role("button", name=title, exact=True).click()
+    walk.see("still_time")
     walk.press("more")
     walk.look("23-late")
     walk.press("sign_me_up")
-    walk.see("you_got")
-    walk.look("24-late-granted")
+    walk.see("asked_two")
+    walk.look("24-late-waits")
 
 
 def trade(walk: Walk, url: str, vendor: tuple[int, str]) -> None:
@@ -176,11 +187,15 @@ def trade(walk: Walk, url: str, vendor: tuple[int, str]) -> None:
     walk.see("finish_it")
     walk.look("18-arrived")
     hand_over(walk)
-    other = granted(Person(url, vendor_email, PASSWORD).sign_in(), buyer)
+    shop = Person(url, vendor_email, PASSWORD).sign_in()
+    other, waiting = OTHER.format(email), WAITING.format(email)
+    number = closed(shop, buyer, other)
+    shop.ask(f"PUT /preorders/{number}/sharing", {"limit": None})
+    closed(shop, iago, waiting)
     walk.sign_out()
     walk.sign_in(email)
     read_notices(walk, title)
     decline(walk, other)
     walk.sign_out()
     walk.sign_in(late.email)
-    come_late(walk, other)
+    come_late(walk, other, waiting)

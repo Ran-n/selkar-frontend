@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:40.390242
-+ Revised: 	2026/12/25 02:56:05.492119
++ Revised: 	2026/12/25 17:58:50.213957
 -->
 
 # User guide
@@ -16,7 +16,7 @@ shop; Selkar doesn't handle money.
 ### Find something
 
 **Preorders** lists what is open for sign-up, newest first. Search by title or shop, or press a shop's name to see only
-its preorders. Selkar remembers both. Accounts with priority also find here the ones that closed and aren't finished.
+its preorders. Selkar remembers both.
 
 ### Sign up
 
@@ -34,17 +34,20 @@ you asked for, or none.
 | --- | --- |
 | Waiting for the shop | The shop hasn't decided yet |
 | Granted 2 of 4 | You get two of the four you asked for |
-| Not granted | You get none for now; the shop can still give you some if others decline |
+| Not granted | You get none for now; you may still get some if others decline or the shop gets more |
 | Collected | You have your units |
 | Cancelled by the shop | You don't get them; the shop may say why |
+
+How many you get can still change until the units arrive, for example when the shop gets more or fewer than it counted
+on. You are told your new number.
 
 You can decline units you were granted until the shop orders them. They can then go to someone else.
 
 ### Hear about it
 
 The bell shows how many notifications you haven't read, and its screen lists them all, newest first. Press one to go to
-its preorder. You are told when a shop shares out its units, cancels your sign-up, orders, receives or cancels a
-preorder; shops, when sign-ups close, somebody declines or has priority, and what became of their application.
+its preorder. You are told when a shop shares out its units, when your number of units changes, and when a shop cancels your sign-up, orders, receives or cancels a
+preorder; shops, when sign-ups close or somebody declines, and what became of their application.
 
 - **On a computer** they also show outside the app, while Selkar is open.
 - **On Android and on the web** they are only in the list for now.
@@ -62,12 +65,6 @@ They are under **Account**, and under the sign-in before you have one. They belo
   newest.
 - **About**: the version, who makes it, the licences and where to report a problem.
 
-### Some accounts have priority
-
-A few accounts, chosen by Selkar's administrators, always get all the units they ask for, up to the maximum per person,
-even when they sign up after sign-ups have closed. They never take units already granted to you: the shop gets more units
-instead. While a shop is still sharing out, though, they come first.
-
 ## For shops
 
 ### Open a shop
@@ -81,21 +78,27 @@ you why not; change it and save to apply again.
 2. It is a draft that only you see. Press **Open sign-ups** when it's ready.
 3. Sign-ups close by themselves at the time you set, or when you press **Close sign-ups now**.
 
-Once it is open, the price and the closing time are settled. Once it is closed, only the total can change, and only up,
-and the expected day.
+Once it is open, the price and the closing time are settled. Once it is closed, only the total and the expected day can
+change, until the units arrive.
 
 ### Share out the units
 
-When sign-ups are closed, **Share out the units** lists everyone. It starts in sign-up order, until
-there are none left; change how many each one gets, or press **Share evenly**. 0 means none. Then press **Confirm**.
+When sign-ups are closed, choose how in **Share out the units**, and press **Confirm**:
 
-- Priority accounts are at the top and always get all they ask for.
-- You can share out again, for example when somebody declines, but you can't take units back.
-- If priority accounts go over your total, Selkar tells you how many more units to get.
+- **Give people what they asked for, until units run out.**
+- **Give each person up to a limit first, so that more people get some.** You write the limit, such as 1 or 2.
+
+Selkar works out who gets units, and tells each buyer. You see how many each person gets in the list, which is in order
+of name.
+
+- You can choose the other way, or another limit, until you mark the units as arrived.
+- You can change the total until then too, up or down, if you get more units or fewer than you counted on.
+- When the total changes, somebody declines or you cancel a sign-up, Selkar works the shares out again, and tells whoever
+  gets another number of units.
 
 ### Until everyone has theirs
 
-Press **Mark as ordered** once everyone has an answer, and **Mark as arrived** when the units are with you. Select the
+Press **Mark as ordered** once the units are shared out, and **Mark as arrived** when the units are with you. Select the
 people who have collected theirs and press **Mark as collected**. **Finish** ends the preorder.
 
 You can cancel somebody's sign-up, or the whole preorder, with a note that the buyers read. Buyers' names are shown to

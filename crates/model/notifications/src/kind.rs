@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:46:32.073682
-+ Revised: 	2026/12/24 16:05:16.299538
++ Revised: 	2026/12/25 17:58:48.702348
 */
 
 //! The things people are told about.
@@ -33,6 +33,8 @@ pub enum NotificationKind {
     GrantedPartly,
     /// You get none.
     Refused,
+    /// You get another number of units than you were told before.
+    ShareChanged,
     /// The shop cancelled your sign-up.
     SignUpCancelled,
     /// The shop ordered your units.
@@ -45,10 +47,6 @@ pub enum NotificationKind {
     SignUpsClosed,
     /// A buyer of yours declined.
     Declined,
-    /// A priority account signed up after closing.
-    LatePriority,
-    /// Priority went over your total.
-    OverStock,
     /// Your shop may publish.
     ShopApproved,
     /// Your application was refused.
@@ -64,18 +62,17 @@ pub enum NotificationKind {
 
 impl NotificationKind {
     /// Every kind the app knows, by whom it is for.
-    pub const ALL: [Self; 15] = [
+    pub const ALL: [Self; 14] = [
         Self::Granted,
         Self::GrantedPartly,
         Self::Refused,
+        Self::ShareChanged,
         Self::SignUpCancelled,
         Self::Ordered,
         Self::Arrived,
         Self::PreorderCancelled,
         Self::SignUpsClosed,
         Self::Declined,
-        Self::LatePriority,
-        Self::OverStock,
         Self::ShopApproved,
         Self::ShopRejected,
         Self::ShopSuspended,
@@ -89,14 +86,13 @@ impl NotificationKind {
             Self::Granted => "granted",
             Self::GrantedPartly => "granted_partly",
             Self::Refused => "refused",
+            Self::ShareChanged => "share_changed",
             Self::SignUpCancelled => "sign_up_cancelled",
             Self::Ordered => "ordered",
             Self::Arrived => "arrived",
             Self::PreorderCancelled => "preorder_cancelled",
             Self::SignUpsClosed => "sign_ups_closed",
             Self::Declined => "declined",
-            Self::LatePriority => "late_priority",
-            Self::OverStock => "over_stock",
             Self::ShopApproved => "shop_approved",
             Self::ShopRejected => "shop_rejected",
             Self::ShopSuspended => "shop_suspended",
@@ -119,11 +115,12 @@ impl NotificationKind {
             Self::Granted
             | Self::GrantedPartly
             | Self::Refused
+            | Self::ShareChanged
             | Self::SignUpCancelled
             | Self::Ordered
             | Self::Arrived
             | Self::PreorderCancelled => Leads::SignUp,
-            Self::SignUpsClosed | Self::Declined | Self::LatePriority | Self::OverStock => Leads::OwnPreorder,
+            Self::SignUpsClosed | Self::Declined => Leads::OwnPreorder,
             Self::ShopApproved | Self::ShopRejected | Self::ShopSuspended => Leads::Shop,
             Self::NewApplication => Leads::Admin,
             Self::Other => Leads::Nowhere,
