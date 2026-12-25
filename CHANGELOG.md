@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:01.176251
-+ Revised: 	2026/12/26 00:12:22.514513
++ Revised: 	2026/12/26 00:30:55.117822
 -->
 
 # Changelog
@@ -21,6 +21,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Removed
 
 - Removed the three steps and the green panel from the first screen.
+
+### Fixed
+
+- Fixed the settings, and with them the updates, being out of reach while the server couldn't be reached.
+- Fixed the Edit button showing on preorders that had arrived, when nothing in them can change any more.
+- Fixed the keyboard losing its place when the settings before the sign-in opened or closed.
 
 ## [0.3.0] - 2026-12-25
 

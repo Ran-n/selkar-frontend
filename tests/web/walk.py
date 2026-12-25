@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/24 15:15:35.998022
-Revised: 2026/12/26 00:12:23.010969
+Revised: 2026/12/26 00:30:55.521697
 
 The app in a real browser, from no server to units collected, light and dark, in Galician and English.
 
@@ -43,6 +43,10 @@ def arrive(walk: Walk, url: str) -> None:
     walk.see("unreachable")
     expect(walk.page.get_by_role("img", name="Selkar")).to_be_visible()
     walk.look("1-unreachable")
+    walk.press("settings")
+    walk.see("look")
+    walk.press("back")
+    walk.see("unreachable")
     Site.down = False
     walk.press("retry")
     walk.see("to_up")

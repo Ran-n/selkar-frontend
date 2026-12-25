@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:14.100978
-+ Revised: 	2026/12/26 00:12:22.892760
++ Revised: 	2026/12/26 00:30:55.438315
 -->
 
 # Design decisions
@@ -130,7 +130,8 @@ it would be for.
 
 Before the sign-in there is only the cart, the name, one line and the form, because what the app does is better read in
 the user guide than around a form. The settings are behind a gear and take the whole screen, so that they never add to
-it. The cart is the name's own meaning ("what's yours is on the wagon"): a Galician
+it. The gear is there without a connection too, because somebody whose app is too old for the server updates it from there.
+The cart is the name's own meaning ("what's yours is on the wagon"): a Galician
 one from the side, after a measured drawing, with a plank wheel in front of a level bed that lies on the axle and goes on
 as the pole, and a side of planks that holds the packs in. The smallest icons have one plank, because the gaps between more
 blur there. One drawing, `packaging/icons/icon.svg`, makes the icon files and the screen, so they can't

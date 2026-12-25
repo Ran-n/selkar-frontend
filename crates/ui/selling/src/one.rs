@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:37.517085
-+ Revised: 	2026/12/25 17:58:50.005448
++ Revised: 	2026/12/26 00:30:55.292811
 */
 
 //! One of your preorders: its terms, its next step, sharing out its units, and who signed up.
@@ -9,7 +9,7 @@
 use dioxus::prelude::*;
 use selkar_backend_client::Backend;
 use selkar_i18n::fill;
-use selkar_preorders::{Preorder, PreorderStatus, Reservation, ReservationStatus};
+use selkar_preorders::{Preorder, PreorderStatus, Reservation, ReservationStatus, Term};
 use selkar_ui_shared::{
     Back, Button, Facts, History, StatusChip, Trouble, Weight, use_failure, use_loaded, use_strings,
 };
@@ -93,7 +93,7 @@ fn About(preorder: Preorder, is_undecided: bool, onchanged: EventHandler<()>) ->
                 if !matches!(preorder.status, PreorderStatus::Draft | PreorderStatus::Open) {
                     p { {granted} }
                 }
-                if !preorder.status.is_final() {
+                if Term::Expected.is_editable(preorder.status) {
                     div { class: "actions",
                         Button { label: texts.edit, weight: Weight::Plain, onclick: move |()| is_editing.set(true) }
                     }

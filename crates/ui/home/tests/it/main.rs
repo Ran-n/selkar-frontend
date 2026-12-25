@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 18:12:31.837406
-+ Revised: 	2026/12/26 00:12:22.683669
++ Revised: 	2026/12/26 00:30:55.249136
 */
 
 //! The first screen's HTML in each state and language.
@@ -40,9 +40,12 @@ fn each_state_says_so_and_only_an_unreachable_server_offers_a_retry() {
         ] {
             let html = screen(state, lang);
             assert!(html.contains(label), "{html}");
-            assert_eq!(html.contains("<button"), state == Connection::Unreachable, "{html}");
+            assert_eq!(html.contains(texts.retry), state == Connection::Unreachable, "{html}");
+            assert!(
+                html.contains(texts.settings.settings),
+                "an old app can be updated: {html}"
+            );
         }
-        assert!(screen(Connection::Unreachable, lang).contains(texts.retry));
     }
 }
 

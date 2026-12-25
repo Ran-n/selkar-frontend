@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:35.115113
-+ Revised: 	2026/12/26 00:12:22.839992
++ Revised: 	2026/12/26 00:30:55.384858
 */
 
 //! The shell: provides the language, the server and the sign-in to every screen, and places them.
@@ -100,7 +100,7 @@ pub fn ShellWith(props: ShellProps) -> Element {
         style { {colours_of(device.choices().theme)} }
         div { lang: device.lang().code(),
             match signed_in() {
-                SignedIn::Unknown => rsx! { Home { state: connection(), onretry: resume } },
+                SignedIn::Unknown => rsx! { Home { state: connection(), onretry: resume, Settings {} } },
                 SignedIn::Nobody(_) => rsx! { Welcome { Settings {} } },
                 SignedIn::As(_) if memory.is_ready() => rsx! { Rooms {} },
                 SignedIn::As(_) => rsx! {},

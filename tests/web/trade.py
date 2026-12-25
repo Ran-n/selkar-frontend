@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/24 15:15:40.478418
-Revised: 2026/12/25 17:58:50.437343
+Revised: 2026/12/26 00:30:55.480367
 
 One preorder from its draft until its units are collected, and one that a buyer declines.
 
@@ -185,6 +185,7 @@ def trade(walk: Walk, url: str, vendor: tuple[int, str]) -> None:
     walk.press("order_it")
     walk.press("arrive_it")
     walk.see("finish_it")
+    expect(walk.page.get_by_role("button", name=walk.texts["edit"], exact=True)).to_have_count(0)
     walk.look("18-arrived")
     hand_over(walk)
     shop = Person(url, vendor_email, PASSWORD).sign_in()
