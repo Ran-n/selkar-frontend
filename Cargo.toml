@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/24 12:22:02.312020
-#+ Revised: 	2026/12/25 17:58:48.318418
+#+ Revised: 	2026/12/26 00:31:15.543631
 # ------------------------------------------------------------------------------
 
 # Selkar's app: one workspace, layers as crate groups (docs/design-decisions.md).
@@ -11,7 +11,7 @@ members = ["crates/*/*"]
 exclude = ["vendor/*"]  # patched copies of dependencies (vendor/*/PATCHED.md), kept as published
 
 [workspace.package]
-version = "0.3.0"
+version = "0.4.0"
 edition = "2024"
 rust-version = "1.95"
 license-file = "LICENSE"
