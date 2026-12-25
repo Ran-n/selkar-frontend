@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 09:24:07.061937
-+ Revised: 	2026/12/24 23:39:45.362456
++ Revised: 	2026/12/25 01:49:43.929952
 */
 
 use std::cell::RefCell;
@@ -106,6 +106,17 @@ fn an_unknown_exit_code_is_a_failure_that_names_the_code() {
 fn a_declined_prompt_is_no_permission() {
     let declined = io::Error::from_raw_os_error(selkar_desktop::ERROR_CANCELLED);
     assert_eq!(elevated_outcome(Err(declined), None), Err(InstallError::NoPermission));
+}
+
+/// Windows then asks nobody, so a silent end would look like a button that does nothing.
+#[test]
+fn a_refusal_by_policy_is_told() {
+    const ERROR_ACCESS_DISABLED_BY_POLICY: i32 = 1260;
+    let refused = io::Error::from_raw_os_error(ERROR_ACCESS_DISABLED_BY_POLICY);
+    assert!(matches!(
+        elevated_outcome(Err(refused), None),
+        Err(InstallError::Replace(_))
+    ));
 }
 
 #[test]

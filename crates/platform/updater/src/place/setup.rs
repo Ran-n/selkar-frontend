@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/22 18:35:20.153709
-+ Revised: 	2026/12/25 00:19:33.071667
++ Revised: 	2026/12/25 01:49:44.006593
 */
 
 //! An installed copy updates through its installer, so the shortcuts, the uninstaller and the
@@ -20,9 +20,10 @@ use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 
+use crate::install::at_work::admin_setup_running;
 use crate::{
-    ADMIN_LOG, InstallError, InstalledFor, PENDING_NOTE, PendingSetup, Reopen, Replacer, RunningCopy, SetupRun, Staged,
-    copy_has_hash, run_elevated_replace, setup_log_name, staged_setup_name,
+    ADMIN_LOG, ADMIN_PID, HelperReason, InstallError, InstalledFor, PENDING_NOTE, PendingSetup, Reopen, Replacer,
+    RunningCopy, SetupRun, Staged, copy_has_hash, run_elevated_replace, setup_log_name, staged_setup_name,
 };
 use selkar_desktop::{copy_fresh, create_fresh, launch_detached_pid, run_elevated};
 use semver::Version;
@@ -99,6 +100,13 @@ impl RunSetup {
     /// once it has started: an app closed while Windows is still asking must not leave one behind. Without the note only
     /// the word of a setup that stops is lost, so a failure to write it is logged.
     fn start_as_administrator(&self, setup: &Kept) -> Result<(), InstallError> {
+        // the administrator's run would refuse a second one too, but only after Windows has asked
+        if admin_setup_running(&self.folder().join(ADMIN_PID)) {
+            return Err(InstallError::Administrator {
+                reason: Some(HelperReason::Setup),
+                detail: "another setup is at work in this folder".to_owned(),
+            });
+        }
         tracing::info!(target: LOG, "asking for administrator rights to install {}", setup.version);
         run_elevated_replace(&self.program, setup, &self.elevate)?;
         if let Err(error) = write_note(&self.updates.join(PENDING_NOTE), &self.pending(setup)) {

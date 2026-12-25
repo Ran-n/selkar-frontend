@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/22 19:12:02.391718
-+ Revised: 	2026/12/25 00:19:33.168995
++ Revised: 	2026/12/25 01:49:44.064056
 */
 
 use crate::signature::hashes::digest;
@@ -147,6 +147,19 @@ fn everyones_setup_starts_before_the_app_closes_and_only_once() {
     let pending = PendingSetup::parse(&note).expect("readable");
     assert_eq!(pending.log, updates.path().join("app").join(ADMIN_LOG));
     setup.restart(Path::new(""), &[]).expect("nothing left to start");
+}
+
+#[test]
+#[cfg(windows)]
+fn no_administrator_is_asked_while_another_setup_is_at_work() {
+    let updates = tempfile::tempdir().expect("a folder");
+    let setup = shared_copy(updates.path(), |_, _| panic!("asked"));
+    std::fs::create_dir(setup.folder()).expect("the program's folder");
+    std::fs::write(setup.folder().join(ADMIN_PID), std::process::id().to_string()).expect("the process id");
+    std::fs::write(updates.path().join(PENDING_NOTE), "the first one's").expect("the note");
+    let answer = setup.replace(&downloaded(updates.path(), b"setup"));
+    assert!(matches!(answer, Err(InstallError::Administrator { .. })), "{answer:?}");
+    assert!(updates.path().join(PENDING_NOTE).exists(), "the first one's note stays");
 }
 
 #[test]
