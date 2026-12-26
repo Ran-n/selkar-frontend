@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:01.176251
-+ Revised: 	2026/12/26 00:31:15.508023
++ Revised: 	2026/12/26 01:08:15.748868
 -->
 
 # Changelog
@@ -29,6 +29,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Fixed the settings, and with them the updates, being out of reach while the server couldn't be reached.
 - Fixed the Edit button showing on preorders that had arrived, when nothing in them can change any more.
 - Fixed the keyboard losing its place when the settings before the sign-in opened or closed.
+- Fixed the Windows typing test, which looked for the settings where they were before.
 
 ## [0.3.0] - 2026-12-25
 
