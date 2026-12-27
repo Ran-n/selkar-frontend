@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 17:32:20.156370
-Revised: 2026/12/27 01:24:16.294046
+Revised: 2026/12/27 06:05:56.334912
 
 Build the Android packages of a release into dist/: one for each kind of processor and one that holds them all.
 
@@ -31,7 +31,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import release_env  # packaging/, found through the path above
 from look import install_look
-from release_files import named, version, write_checksum
+from release_files import DIST, named, version, write_checksum
 from sdk_level import raise_sdk
 from signing import KEYS, Key, key, newest, sdk, sign, sign_bundle
 
@@ -135,7 +135,9 @@ def bundle(abis: list[str], *, env: dict[str, str], with_key: Key) -> None:
     manifest.write_text(kept, encoding="utf-8")
     outputs = fill_project("universal", abis)
     gradle("bundleRelease", env=env)
-    out = named("-android-play.aab")
+    # no release holds it, so `named` doesn't know it
+    DIST.mkdir(exist_ok=True)
+    out = DIST / f"selkar-{version()}-android-play.aab"
     sign_bundle(only(list(outputs.glob("bundle/release/*.aab"))), out, with_key)
     _log.info("%s", out)
 
