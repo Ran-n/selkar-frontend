@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/24 15:15:40.565782
-Revised: 2026/12/27 01:24:16.457971
+Revised: 2026/12/27 05:16:20.606506
 
 Someone walking through the app in one language, theme and size.
 """
@@ -14,6 +14,7 @@ from playwright.sync_api import Locator, Page, expect
 
 # milliseconds; the checks share the computer with other builds, and the first page is the slowest
 PATIENCE = 60_000
+expect.set_options(timeout=PATIENCE)
 PASSWORD = "correct horse battery"
 TEXTS = {
     "en-GB": {
@@ -109,7 +110,7 @@ class Walk:
         self.page.get_by_label(self.texts[label]).fill(text)
 
     def see(self, name: str) -> None:
-        expect(self.page.get_by_text(self.texts[name]).first).to_be_visible(timeout=PATIENCE)
+        expect(self.page.get_by_text(self.texts[name]).first).to_be_visible()
 
     def look(self, name: str) -> None:
         locale, scheme, size = self.case
@@ -119,7 +120,7 @@ class Walk:
         self.write("email", email)
         self.write("password_field", PASSWORD)
         self.press("in")
-        expect(self.page.get_by_role("navigation")).to_be_visible(timeout=PATIENCE)
+        expect(self.page.get_by_role("navigation")).to_be_visible()
 
     def sign_out(self) -> None:
         self.press("account_tab")

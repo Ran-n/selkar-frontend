@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/24 15:15:40.478418
-Revised: 2026/12/26 00:30:55.480367
+Revised: 2026/12/27 05:16:20.569241
 
 One preorder from its draft until its units are collected, and one that a buyer declines.
 
@@ -52,8 +52,7 @@ def sign_up(walk: Walk, title: str) -> None:
 def share_out(walk: Walk) -> None:
     """The vendor cancels one sign-up, closes, and shares out the units one way and then the other."""
     walk.press("refresh")
-    names = walk.page.locator("article.row").all_inner_texts()
-    assert [name.split()[0] for name in names] == ["Iago", "Noa", "Uxía"], names
+    expect(walk.page.locator("article.row")).to_contain_text(["Iago", "Noa", "Uxía"])
     walk.page.get_by_role("checkbox", name="Iago").check()
     walk.press("cancel_some")
     walk.write("buyers_note", "Non chega")

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:01.176251
-+ Revised: 	2026/12/27 05:02:34.441627
++ Revised: 	2026/12/27 05:19:33.622723
 -->
 
 # Changelog
@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - Fixed scrolled pages showing under the clock and the other icons of an Android phone's status bar.
+- Fixed the browser test reading the sign-ups before they had loaded on a busy computer.
 
 ## [0.5.0] - 2026-12-27
 
