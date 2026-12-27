@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/22 18:56:36.709735
-+ Revised: 	2026/12/25 00:19:32.789944
++ Revised: 	2026/12/27 01:48:40.773827
 */
 
 //! Whether a process is still running, for the installer's pending note: a note whose setup is still
@@ -19,7 +19,6 @@ pub fn process_running_since(pid: u32, not_after: SystemTime) -> bool {
 }
 
 /// How long after the note a process nobody may look at is taken for the setup: longer than one takes.
-#[cfg_attr(not(windows), expect(dead_code, reason = "only Windows has setups"))]
 const HIDDEN_FOR: Duration = Duration::from_mins(10);
 
 /// Whether `written` is recent enough for a hidden process to be the one the note names.

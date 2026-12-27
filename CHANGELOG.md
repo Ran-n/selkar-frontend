@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:01.176251
-+ Revised: 	2026/12/27 01:24:15.579161
++ Revised: 	2026/12/27 01:48:40.858404
 -->
 
 # Changelog
@@ -29,6 +29,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Removed the settings from the screens before the sign-in. Only the language can be changed there.
 - Removed "System" from the languages. The app still follows the system until one is chosen.
+
+### Fixed
+
+- Fixed a warning when building for Android.
 
 ## [0.4.0] - 2026-12-26
 
