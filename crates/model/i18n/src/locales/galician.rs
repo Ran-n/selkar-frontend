@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:32.977054
-+ Revised: 	2026/12/26 00:12:22.575336
++ Revised: 	2026/12/27 01:24:15.685174
 */
 
 //! Galician.
@@ -105,7 +105,7 @@ pub(crate) static GALICIAN: Strings = Strings {
         no_build: "Saíu Selkar {0}, pero aínda non o hai para este sistema.",
         skipped: "Selkar {0} está dispoñible; escolliches saltalo.",
         failed: "Non se puido comprobar se hai actualizacións: {0}.",
-        automatic: "Comprobar cada día",
+        automatic: "Buscar versións novas automaticamente",
         check: "Comprobar agora",
         unskip: "Deixar de saltar {0}",
         update: "Actualizar e reiniciar",

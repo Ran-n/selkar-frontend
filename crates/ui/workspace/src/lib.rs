@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:35.115113
-+ Revised: 	2026/12/26 00:30:55.384858
++ Revised: 	2026/12/27 01:24:16.152017
 */
 
 //! The shell: provides the language, the server and the sign-in to every screen, and places them.
@@ -70,9 +70,9 @@ fn use_page_name() {
 pub fn ShellWith(props: ShellProps) -> Element {
     let device = use_device_choices(props.device);
     use_page_name();
-    use_updates();
     let backend = use_context_provider(|| props.backend);
     let mut signed_in = use_context_provider(|| Signal::new(SignedIn::Unknown));
+    use_updates();
     use_bars();
     let memory = use_memory(props.kept);
     let mut connection = use_signal(Connection::default);
@@ -100,8 +100,8 @@ pub fn ShellWith(props: ShellProps) -> Element {
         style { {colours_of(device.choices().theme)} }
         div { lang: device.lang().code(),
             match signed_in() {
-                SignedIn::Unknown => rsx! { Home { state: connection(), onretry: resume, Settings {} } },
-                SignedIn::Nobody(_) => rsx! { Welcome { Settings {} } },
+                SignedIn::Unknown => rsx! { Home { state: connection(), onretry: resume } },
+                SignedIn::Nobody(_) => rsx! { Welcome {} },
                 SignedIn::As(_) if memory.is_ready() => rsx! { Rooms {} },
                 SignedIn::As(_) => rsx! {},
             }

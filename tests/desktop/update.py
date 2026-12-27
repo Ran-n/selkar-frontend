@@ -2,13 +2,13 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 17:46:20.306671
-Revised: 2026/12/24 23:39:48.201800
+Revised: 2026/12/27 01:24:16.404500
 
 Update the real Windows app to a newer version, as a person would, from a release served on this computer.
 
 It builds the app twice in debug (as it is, and as 9.9.9), since only a debug build takes a test key and another place
 to ask. Then, for a portable copy, one installed for this user and one for all users: the app starts, finds 9.9.9 by
-itself within a minute and a bit, is told to update, closes, and the new version starts and says so. First, the same
+itself within seconds, is told to update, closes, and the new version starts and says so. First, the same
 file signed by a stranger is refused and the program stays as it was. The copy for all users takes an account that may
 be an administrator, and Windows asks, if this computer is set to. No window is shown, and what is touched outside
 target/update-test (the installations and, for the copy Windows itself opens again, the app's own data) is taken away
@@ -52,8 +52,8 @@ BUILT = ROOT / "target" / "dx" / "selkar" / "debug" / "windows" / "app"
 SCRATCH = ROOT / "target" / "update-test"
 SETTINGS = Path(os.environ["APPDATA"]) / "Breren" / "selkar"
 OURS = SCRATCH / "release.key"
-# the first check comes a minute to a minute and a half after the start, and a busy computer adds to it
-OFFERED = 240_000
+# the check comes two seconds after the start; the rest is for a busy computer
+OFFERED = 60_000
 
 
 def free_port() -> int:

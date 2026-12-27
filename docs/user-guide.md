@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:40.390242
-+ Revised: 	2026/12/26 00:12:22.920546
++ Revised: 	2026/12/27 01:24:16.264087
 -->
 
 # User guide
@@ -56,12 +56,14 @@ Under **On your phone and computer** you choose which kinds show outside the app
 
 ### Settings
 
-They are under **Account**, and behind the gear in the corner before you sign in. They belong to the device, not to the account.
+They are under **Account**, and belong to the device, not to the account. Before you sign in you can change the language, from
+the flag in the corner.
 
-- **Language** and **Look**: the system's, or the one you choose.
-- **Updates** (Windows and Android): Selkar looks for a new version once a day and tells you. Nothing is downloaded until
+- **Language**: the system's until you choose one from the list. **Look**: the system's, light or dark.
+- **Updates** (Windows and Android): Selkar looks for a new version every time it opens, and once an hour while
+  it stays open, and tells you at once. Nothing is downloaded until
   you press **Update**, and only a file signed by Selkar is installed. On Windows, a Selkar installed for everyone asks for
-  administrator permission first. You can skip a version, look now, or turn the daily look off. The web app is always the
+  administrator permission first. You can skip a version, look now, or stop Selkar from looking by itself (before you sign in it always does). The web app is always the
   newest.
 - **About**: the version, who makes it, the licences and where to report a problem.
 

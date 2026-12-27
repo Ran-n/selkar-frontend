@@ -1,42 +1,41 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/09 17:10:25.836397
-+ Revised: 	2026/12/24 17:23:35.784790
++ Revised: 	2026/12/27 01:24:15.814656
 */
 
-//! When the next automatic check is due.
+//! When the next automatic check is due. Every start checks, however recent the last one was, so a new version is said
+//! as soon as the app opens; the times below count only from this run's own checks.
 
 use std::time::Duration;
 
-/// The first automatic check waits this long after the window opens, so it doesn't compete with start-up.
-pub const FIRST_CHECK_DELAY: Duration = Duration::from_mins(1);
-/// After a successful check.
-pub const CHECK_INTERVAL: Duration = Duration::from_hours(24);
-/// After a failed one.
-pub const RETRY_INTERVAL: Duration = Duration::from_hours(1);
+/// The check at the start waits this long, so the first screen is drawn before it.
+pub const FIRST_CHECK_DELAY: Duration = Duration::from_secs(2);
+/// After an answer, while the app stays open.
+pub const CHECK_INTERVAL: Duration = Duration::from_hours(1);
+/// After a check that failed, or found a release that is still going up.
+pub const RETRY_INTERVAL: Duration = Duration::from_mins(15);
 
-/// Seconds since the epoch when the next automatic check is due.
-///
-/// `last_success` is the last successful check; `failed_at` a failure since then; `earliest` the
-/// soonest a check may run (start-up plus [`FIRST_CHECK_DELAY`]). A last check in the future
-/// (the clock was set back) waits at most one interval.
+/// How this run's last check ended, and when, in seconds since the epoch.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Checked {
+    /// With an answer.
+    Answered(i64),
+    /// Without one that settles it.
+    Unsettled(i64),
+}
+
+/// Seconds since the epoch when the next automatic check is due, in a run that began at `started`. A check in the future
+/// (the clock was set back) waits at most one interval from `now`.
 #[must_use]
-pub fn next_check_at(last_success: Option<i64>, failed_at: Option<i64>, now: i64, earliest: i64) -> i64 {
-    let seconds = |interval: Duration| i64::try_from(interval.as_secs()).unwrap_or(i64::MAX);
-    let after_success = match last_success {
-        None => earliest,
-        Some(at) if at > now => now.saturating_add(seconds(CHECK_INTERVAL)),
-        Some(at) => at.saturating_add(seconds(CHECK_INTERVAL)),
+pub fn next_check_at(started: i64, last: Option<Checked>, now: i64) -> i64 {
+    let (from, wait) = match last {
+        None => (started, FIRST_CHECK_DELAY),
+        Some(Checked::Answered(at)) => (at, CHECK_INTERVAL),
+        Some(Checked::Unsettled(at)) => (at, RETRY_INTERVAL),
     };
-    let due = match failed_at {
-        // A failure since the last success always waits a full retry interval: the daily check it
-        // replaced is already due, and taking that would retry at once, again and again.
-        Some(at) if last_success.is_none_or(|success| at >= success) => {
-            at.min(now).saturating_add(seconds(RETRY_INTERVAL))
-        }
-        _ => after_success,
-    };
-    due.max(earliest)
+    let wait = i64::try_from(wait.as_secs()).unwrap_or(i64::MAX);
+    from.min(now).saturating_add(wait)
 }
 
 #[cfg(test)]
@@ -44,40 +43,32 @@ mod tests {
     use super::*;
 
     const NOW: i64 = 1_000_000_000;
-    const DAY: i64 = 24 * 60 * 60;
     const HOUR: i64 = 60 * 60;
-    const EARLIEST: i64 = NOW + 60;
 
     #[test]
-    fn never_checked_runs_a_minute_after_start() {
-        assert_eq!(next_check_at(None, None, NOW, EARLIEST), EARLIEST);
+    fn unit_every_start_checks_at_once() {
+        assert_eq!(next_check_at(NOW, None, NOW), NOW + 2);
     }
 
     #[test]
-    fn a_day_after_the_last_success_but_never_before_the_start_delay() {
-        assert_eq!(next_check_at(Some(NOW - HOUR), None, NOW, NOW), NOW - HOUR + DAY);
-        assert_eq!(next_check_at(Some(NOW - 2 * DAY), None, NOW, EARLIEST), EARLIEST);
+    fn unit_an_open_app_looks_again_every_hour() {
+        assert_eq!(next_check_at(NOW - 9, Some(Checked::Answered(NOW)), NOW), NOW + HOUR);
     }
 
     #[test]
-    fn an_hour_after_a_failure() {
-        assert_eq!(next_check_at(Some(NOW - 2 * HOUR), Some(NOW), NOW, NOW), NOW + HOUR);
-        assert_eq!(next_check_at(None, Some(NOW), NOW, NOW), NOW + HOUR);
+    fn unit_an_unsettled_check_is_made_again_sooner() {
+        assert_eq!(
+            next_check_at(NOW - 9, Some(Checked::Unsettled(NOW)), NOW),
+            NOW + HOUR / 4
+        );
     }
 
     #[test]
-    fn a_failed_overdue_daily_check_waits_an_hour_not_zero() {
-        assert_eq!(next_check_at(Some(NOW - 2 * DAY), Some(NOW), NOW, EARLIEST), NOW + HOUR);
-        assert_eq!(next_check_at(None, Some(NOW + 5), NOW + 10, EARLIEST), NOW + 5 + HOUR);
-    }
-
-    #[test]
-    fn a_failure_before_the_last_success_doesnt_count() {
-        assert_eq!(next_check_at(Some(NOW), Some(NOW - 10), NOW, NOW), NOW + DAY);
-    }
-
-    #[test]
-    fn a_last_check_in_the_future_waits_at_most_one_interval() {
-        assert_eq!(next_check_at(Some(NOW + 30 * DAY), None, NOW, NOW), NOW + DAY);
+    fn unit_a_clock_set_back_costs_at_most_one_wait() {
+        assert_eq!(next_check_at(NOW + 9 * HOUR, None, NOW), NOW + 2);
+        assert_eq!(
+            next_check_at(NOW, Some(Checked::Answered(NOW + 9 * HOUR)), NOW),
+            NOW + HOUR
+        );
     }
 }

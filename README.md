@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:02.470763
-+ Revised: 	2026/12/25 18:08:33.049006
++ Revised: 	2026/12/27 01:24:15.631912
 -->
 
 <div align="center">
@@ -112,16 +112,17 @@ The Android packages also carry a certificate whose SHA-256 is
 - **Shops see your display name**, never your email.
 - **On Android, notifications show only inside the app for now.** Pushes will go through Google's Firebase, which would
   carry what happened and the preorder's name; nothing goes there yet.
-- **The Android and Windows apps look for a new version once a day** on GitHub and GitLab, and send them nothing about
-  you. You can turn that off under **Account**.
+- **The Android and Windows apps look for a new version** on GitHub and GitLab when they open and once an hour while they
+  stay open, and send them nothing about you. You can turn that off under **Account**; before you sign in they always look,
+  because an old app may need the new version to let you in.
 - **To delete your account**, write to [ran.hash@proton.me](mailto:ran.hash@proton.me) from its address.
 
 ---
 
 ## Settings and languages
 
-Selkar speaks Galician and English, and has a light and a dark look. It follows your device, or what you choose under
-**Account**.
+Selkar speaks Galician and English, and has a light and a dark look. It follows your device until you choose: the language
+from the flag in the corner before you sign in, and both under **Account**.
 
 ---
 

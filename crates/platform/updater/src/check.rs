@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/09 17:10:25.279300
-+ Revised: 	2026/12/24 17:23:31.990312
++ Revised: 	2026/12/27 01:24:15.737423
 */
 
 //! Asking every source at once and deciding what, if anything, to offer.
@@ -86,7 +86,7 @@ pub fn is_offered(candidate: &Version, current: &Version) -> bool {
 
 /// Asks every source at the same time; a slow one costs only its own wait.
 pub fn check(want: Want, current: &Version, skipped: Option<&Version>, sources: &[Arc<dyn ReleaseSource>]) -> Status {
-    if want.build == Build::Source {
+    if !matches!(want.build, Build::Release(_)) {
         return Status::SourceBuild;
     }
     let answers = gather(sources, CHECK_DEADLINE);

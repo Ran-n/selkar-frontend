@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 17:08:46.569059
-+ Revised: 	2026/12/26 00:30:55.162953
++ Revised: 	2026/12/27 01:24:15.866817
 */
 
 //! The first screen without a sign-in: sign in, or make an account.
@@ -37,9 +37,9 @@ impl Written {
     }
 }
 
-/// Signing in, or making an account. The settings are `children`; what is written stays while they are open.
+/// Signing in, or making an account.
 #[component]
-pub fn Welcome(children: Element) -> Element {
+pub fn Welcome() -> Element {
     let texts = use_strings();
     let backend = use_context::<Backend>();
     let mut signed_in = use_signed_in();
@@ -81,7 +81,7 @@ pub fn Welcome(children: Element) -> Element {
     };
     let mut change = change;
     rsx! {
-        Entrance { moving: busy(), settings: children,
+        Entrance { moving: busy(),
             form { "aria-label": title, onsubmit: submit,
                 if is_new {
                     Field { label: texts.display_name, kind: FieldKind::Name, value: form.display_name }

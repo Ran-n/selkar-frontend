@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/24 15:15:35.998022
-Revised: 2026/12/26 00:30:55.521697
+Revised: 2026/12/27 01:24:16.430634
 
 The app in a real browser, from no server to units collected, light and dark, in Galician and English.
 
@@ -43,25 +43,34 @@ def arrive(walk: Walk, url: str) -> None:
     walk.see("unreachable")
     expect(walk.page.get_by_role("img", name="Selkar")).to_be_visible()
     walk.look("1-unreachable")
-    walk.press("settings")
-    walk.see("look")
-    walk.press("back")
-    walk.see("unreachable")
     Site.down = False
     walk.press("retry")
     walk.see("to_up")
     walk.look("1b-sign-in")
 
 
+def other_locale(locale: str) -> str:
+    """The one the walk isn't in."""
+    return "en-GB" if locale == "gl-ES" else "gl-ES"
+
+
 def look_around(walk: Walk) -> None:
-    """The settings before there is an account: they take the screen, and what was written stays."""
+    """Before there is an account only the language can be changed, and what was written stays."""
+    page, (locale, scheme, size) = walk.page, walk.case
     walk.write("email", "half@example.org")
-    walk.press("settings")
-    walk.see("look")
-    expect(walk.page.get_by_role("textbox")).to_have_count(0)
-    walk.look("1c-settings")
-    walk.press("back")
-    expect(walk.page.get_by_role("textbox").first).to_have_value("half@example.org")
+    expect(page.get_by_text(walk.texts["settings"], exact=True)).to_have_count(0)
+    walk.languages().click()
+    walk.look("1c-languages")
+    page.keyboard.press("Escape")
+    expect(page.locator(".languages li")).to_have_count(0)
+    walk.languages().click()
+    page.mouse.click(10, 10)
+    expect(page.locator(".languages li")).to_have_count(0)
+    walk.speak(other_locale(locale))
+    Walk(page, (other_locale(locale), scheme, size), walk.shots).see("to_up")
+    expect(page.get_by_role("textbox").first).to_have_value("half@example.org")
+    walk.speak(locale)
+    walk.see("to_up")
 
 
 def sign_up(walk: Walk, email: str) -> None:
@@ -87,14 +96,14 @@ def sign_up(walk: Walk, email: str) -> None:
 
 
 def settings(walk: Walk) -> None:
-    """The other look and the other language hold after a new start, and the system's come back."""
+    """The other look and the other language hold after a new start, and can be changed back."""
     page, (locale, scheme, _) = walk.page, walk.case
     other_look = "light" if scheme == "dark" else "dark"
-    other = "en-GB" if locale == "gl-ES" else "gl-ES"
+    other = other_locale(locale)
     walk.press("account_tab")
     walk.look("4b-settings")
     walk.press(other_look)
-    page.get_by_role("button", name="English" if other == "en-GB" else "Galego", exact=True).click()
+    walk.speak(other)
     page.reload()
     changed = Walk(page, (other, other_look, walk.case[2]), walk.shots)
     changed.see("look")
@@ -102,8 +111,11 @@ def settings(walk: Walk) -> None:
     with page.expect_download() as download:
         changed.press("third_party")
     assert "MIT License" in Path(download.value.path()).read_text(encoding="utf-8")
-    for number in range(2):  # the language, then the look
-        page.get_by_role("group").nth(number).get_by_role("button").first.click()
+    walk.languages().click()
+    changed.look("4d-languages")
+    page.keyboard.press("Escape")
+    walk.speak(locale)
+    page.get_by_role("group").get_by_role("button").first.click()  # the look of the system
     walk.see("look")
     walk.press("shop_tab")
 

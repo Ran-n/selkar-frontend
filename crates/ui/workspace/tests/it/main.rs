@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:35.216718
-+ Revised: 	2026/12/26 00:12:22.866577
++ Revised: 	2026/12/27 01:24:16.178796
 */
 
 //! Which screen the shell shows, and what is on it. The clicks and the typing are tested in a real browser (tests/web).
@@ -206,9 +206,14 @@ fn the_choices_of_the_device_hold_before_anyone_signs_in() {
 }
 
 #[tokio::test]
-async fn the_settings_are_a_press_away_and_on_the_account_screen() {
-    let entrance = screen_with("http://127.0.0.1:1".into(), None, |texts| texts.settings.settings).await;
-    assert!(!entrance.contains(texts().settings.look), "{entrance}");
+async fn the_settings_are_only_on_the_account_screen_and_the_language_is_everywhere() {
+    let entrance = screen_with("http://127.0.0.1:1".into(), None, |texts| texts.settings.language).await;
+    for part in [texts().settings.settings, texts().updates.title, texts().settings.look] {
+        assert!(
+            !entrance.contains(part),
+            "{part} is there without an account: {entrance}"
+        );
+    }
     let server = server(buyer(), None).await;
     let open = room_with("account", (server.uri(), Some("t0ken")), |texts| texts.sign_out).await;
     for part in [

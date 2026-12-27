@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/24 15:15:40.565782
-Revised: 2026/12/25 19:16:21.837925
+Revised: 2026/12/27 01:24:16.457971
 
 Someone walking through the app in one language, theme and size.
 """
@@ -10,7 +10,7 @@ Someone walking through the app in one language, theme and size.
 from pathlib import Path
 
 import look
-from playwright.sync_api import Page, expect
+from playwright.sync_api import Locator, Page, expect
 
 # milliseconds; the checks share the computer with other builds, and the first page is the slowest
 PATIENCE = 60_000
@@ -82,6 +82,8 @@ TEXTS = {
     },
 }  # fmt: skip
 
+NAMES = {"en-GB": "English", "gl-ES": "Galego"}
+
 
 class Walk:
     """One browser with one language, theme and size."""
@@ -92,6 +94,16 @@ class Walk:
 
     def press(self, name: str) -> None:
         self.page.get_by_role("button", name=self.texts[name], exact=True).click()
+
+    def languages(self) -> Locator:
+        """The button with the flag, which opens the list."""
+        return self.page.locator(".languages > button")
+
+    def speak(self, locale: str) -> None:
+        """Chooses that language from the list."""
+        self.languages().click()
+        self.page.get_by_role("button", name=NAMES[locale], exact=True).click()
+        expect(self.languages()).to_have_attribute("aria-expanded", "false")
 
     def write(self, label: str, text: str) -> None:
         self.page.get_by_label(self.texts[label]).fill(text)

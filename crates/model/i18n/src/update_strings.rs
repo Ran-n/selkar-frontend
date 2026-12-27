@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 17:08:48.545539
-+ Revised: 	2026/12/24 18:12:31.134119
++ Revised: 	2026/12/27 01:24:15.711225
 */
 
 //! The texts of the updater.
@@ -27,7 +27,7 @@ pub struct UpdateStrings {
     pub skipped: &'static str,
     /// The check failed: why.
     pub failed: &'static str,
-    /// The switch of the daily check.
+    /// The switch of the checks at the start and while the app is open.
     pub automatic: &'static str,
     /// Checks now.
     pub check: &'static str,

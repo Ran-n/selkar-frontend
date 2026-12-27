@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:22:28.139619
-+ Revised: 	2026/12/25 00:19:33.037841
++ Revised: 	2026/12/27 01:24:15.788754
 */
 
 //! What the app uses: this copy's own way to update, from the check to the restart. A copy the installer put in place
@@ -174,7 +174,7 @@ impl Updater {
             tracing::info!(target: LOG, deleted, "old update downloads deleted");
         }
         // on Android the program is the system's own, with nothing of ours beside it
-        let ours = self.build != Build::Source && !cfg!(target_os = "android");
+        let ours = matches!(self.build, Build::Release(_)) && !cfg!(target_os = "android");
         let Some(folder) = self.program.parent().filter(|_| ours) else {
             return;
         };

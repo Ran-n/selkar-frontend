@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 17:32:20.101099
-Revised: 2026/12/24 17:23:39.016653
+Revised: 2026/12/27 01:24:16.324745
 
 Sign Android release packages with the key every Selkar package carries: Android installs an update only over a
 package signed with the same one, so losing it would cost every phone its app.
@@ -55,6 +55,14 @@ def key() -> Key:
     command = ["gpg", "--batch", "--quiet", "--pinentry-mode", "error", "--decrypt", str(secret)]
     password = subprocess.run(command, check=True, capture_output=True, text=True).stdout.strip()
     return Key(store, "selkar", password)
+
+
+def sign_bundle(unsigned: Path, out: Path, with_key: Key) -> None:
+    """`unsigned`, a bundle for Google Play, signed as `out`. Play signs what phones get with a key of its own."""
+    java = Path(os.environ["JAVA_HOME"]) / "bin" / ("jarsigner.exe" if os.name == "nt" else "jarsigner")
+    command = [str(java), "-keystore", str(with_key.store), "-storepass:env", PASSWORD_AT, "-keypass:env", PASSWORD_AT]
+    command += ["-signedjar", str(out), str(unsigned), with_key.alias]
+    subprocess.run(command, check=True, env={**os.environ, PASSWORD_AT: with_key.password}, stdout=subprocess.DEVNULL)
 
 
 def sign(unsigned: Path, out: Path, with_key: Key) -> None:

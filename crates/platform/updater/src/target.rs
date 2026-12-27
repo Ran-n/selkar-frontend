@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:22:38.806125
-+ Revised: 	2026/12/24 17:23:36.514505
++ Revised: 	2026/12/27 01:24:15.841105
 */
 
 //! Which build this is, and the one definition of every release file's name.
@@ -143,9 +143,14 @@ pub fn signature_name(asset: &str) -> String {
 pub enum Build {
     /// Built by the release, for this target.
     Release(Target),
+    /// Built for Google Play, which updates it itself and forbids it to.
+    Store,
     /// Built by hand.
     Source,
 }
+
+/// The target of the build for Google Play (packaging/android/build.py).
+pub const STORE_KEY: &str = "android-play";
 
 /// This program's build: the target compiled in by the release (or, in a debug build, the tests' override).
 #[must_use]
@@ -160,6 +165,9 @@ pub fn build_from(value: Option<&str>) -> Build {
     let Some(key) = value.map(str::trim).filter(|value| !value.is_empty()) else {
         return Build::Source;
     };
+    if key == STORE_KEY {
+        return Build::Store;
+    }
     Target::from_key(key).map_or_else(
         || {
             tracing::warn!(target: "selkar::update", key, "unknown release target; treating this as a build from source");
@@ -206,6 +214,7 @@ mod tests {
     fn only_a_known_target_is_a_release_build() {
         assert_eq!(build_from(None), Build::Source);
         assert_eq!(build_from(Some("")), Build::Source);
+        assert_eq!(build_from(Some("android-play")), Build::Store);
         assert_eq!(build_from(Some("plan9-mips")), Build::Source);
         for target in Target::ALL {
             assert_eq!(build_from(Some(&target.key())), Build::Release(target));

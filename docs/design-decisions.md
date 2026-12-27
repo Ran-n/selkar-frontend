@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:14.100978
-+ Revised: 	2026/12/26 00:30:55.438315
++ Revised: 	2026/12/27 01:24:16.206715
 -->
 
 # Design decisions
@@ -60,7 +60,8 @@ isn't running yet.) They hold before anyone signs in, so they can't belong to an
 
 ## The updater proves a file before it asks for it
 
-A release goes out on GitHub and GitLab, and the app asks both, once a day. The new file's BLAKE3 sum and version are
+A release goes out on GitHub and GitLab, and the app asks both two seconds after it opens, and every
+hour while it stays open, so a new version is said at once instead of a day late. The new file's BLAKE3 sum and version are
 signed (Ed25519, in minisign's format) and checked before the first byte is downloaded, then the file against them. The
 app carries two public keys, so losing one doesn't strand anyone. An installed copy runs the new installer, a portable
 one swaps its program, and Android's own installer asks the person. The web has no updater, since its site serves the
@@ -77,8 +78,12 @@ A copy for one person never asks.
 An open copy says so to every session of the computer, because one person's update or uninstall would otherwise break the
 copy another person has open.
 
-It asks from the computer's own address, without a proxy: the requests say only the app's name and version, and the daily
-check can be turned off.
+It asks from the computer's own address, without a proxy: the requests say only the app's name and version, and the checks
+can be turned off. Before the sign-in, where there are no settings, it checks anyway and offers a skipped version too: an app
+too old for the server has no other way to be updated.
+
+Google Play updates its apps itself and forbids them to, so its bundle is built apart (`build.py --play`): the program
+knows it is the store's, says nothing about updates, and doesn't ask for the permission to install.
 
 ## No licence key
 
@@ -129,8 +134,8 @@ it would be for.
 ## The first screen is one quiet column
 
 Before the sign-in there is only the cart, the name, one line and the form, because what the app does is better read in
-the user guide than around a form. The settings are behind a gear and take the whole screen, so that they never add to
-it. The gear is there without a connection too, because somebody whose app is too old for the server updates it from there.
+the user guide than around a form. Only the language can be changed there, from its flag in the
+corner: settings for somebody who has no account yet looked out of place.
 The cart is the name's own meaning ("what's yours is on the wagon"): a Galician
 one from the side, after a measured drawing, with a plank wheel in front of a level bed that lies on the axle and goes on
 as the pole, and a side of planks that holds the packs in. The smallest icons have one plank, because the gaps between more

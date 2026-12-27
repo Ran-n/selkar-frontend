@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:22:44.907764
-+ Revised: 	2026/12/25 00:14:26.178010
++ Revised: 	2026/12/27 01:24:16.101287
 */
 
 //! The message under every screen: a new version, its download, and what came of it.
@@ -35,10 +35,11 @@ fn Offered() -> Element {
     let updates = Updates::get();
     let words = &use_strings().updates;
     let hidden = updates.hidden.read().clone();
+    let passed_over = updates.passed_over();
     let Some(version) = updates
         .offer()
         .map(|o| o.release.version)
-        .filter(|v| Some(v) != hidden.as_ref())
+        .filter(|v| Some(v) != hidden.as_ref() && passed_over.as_ref().is_none_or(|passed| v > passed))
     else {
         return rsx! {};
     };

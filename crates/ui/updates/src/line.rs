@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:22:43.195553
-+ Revised: 	2026/12/24 18:12:32.487067
++ Revised: 	2026/12/27 01:24:16.075553
 */
 
 //! The updates in the settings: the version running, what the last check found, and the choices.
@@ -20,6 +20,9 @@ use crate::say;
 pub fn UpdatesCard() -> Element {
     let updates = Updates::get();
     let words = &use_strings().updates;
+    if updates.is_the_stores() {
+        return rsx! {};
+    }
     rsx! {
         section { class: "card updates",
             h2 { {words.title} }

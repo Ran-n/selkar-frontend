@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:01.176251
-+ Revised: 	2026/12/26 01:08:15.748868
++ Revised: 	2026/12/27 01:24:15.579161
 -->
 
 # Changelog
@@ -12,6 +12,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [0.5.0] - 2026-12-27
+
+### Added
+
+- Added a flag before the sign-in and in the settings that opens the list of languages, each with its flag and its own name.
+- Added a bundle for Google Play, which updates its apps itself: without the updater or the permission it needs.
+
+### Changed
+
+- Made the app look for a new version every time it opens, and every hour while it stays open. It said so up to a day late.
+- Made the app look for new versions before the sign-in even when that is turned off, because the settings aren't there.
+
+### Removed
+
+- Removed the settings from the screens before the sign-in. Only the language can be changed there.
+- Removed "System" from the languages. The app still follows the system until one is chosen.
 
 ## [0.4.0] - 2026-12-26
 

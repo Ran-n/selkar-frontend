@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:22:45.860805
-+ Revised: 	2026/12/25 00:19:33.225491
++ Revised: 	2026/12/27 01:24:16.126524
 */
 
 //! The updater at work: when it checks, what it found, and the way from the offer to the restart. The checks and the
@@ -14,9 +14,10 @@ use std::time::Duration;
 use dioxus::{core::spawn_forever, prelude::*};
 use futures_channel::{mpsc, oneshot};
 use futures_util::StreamExt;
+use selkar_ui_shared::{SignedIn, use_signed_in};
 use selkar_updater::{
-    Build, DownloadError, FIRST_CHECK_DELAY, InstallError, Offer, PendingSetup, Progress, Status, UpdateError, Updater,
-    next_check_at,
+    Build, Checked, DownloadError, FIRST_CHECK_DELAY, InstallError, Offer, PendingSetup, Progress, Status, UpdateError,
+    Updater, next_check_at,
 };
 use semver::Version;
 
@@ -65,32 +66,36 @@ pub(crate) struct Updates {
     pub note: Signal<Option<Note>>,
     /// The version whose message was hidden, until the next start.
     pub hidden: Signal<Option<Version>>,
-    /// The last failed check, in Unix seconds.
-    failed_at: Signal<Option<i64>>,
+    /// How this run's last check ended.
+    checked: Signal<Option<Checked>>,
     started_at: i64,
+    signed_in: Signal<SignedIn>,
 }
 
-/// How often it is seen whether a check is due.
+/// How often it is seen whether a check is due, once the first one is made.
 const TICK: Duration = Duration::from_secs(30);
 
-/// Starts the updater: call it once, at the app's root.
+/// Starts the updater: call it once, at the app's root, where the sign-in is known.
 pub fn use_updates() {
-    let updates = use_context_provider(Updates::begin);
+    let signed_in = use_signed_in();
+    let updates = use_context_provider(|| Updates::begin(signed_in));
     use_hook(|| updates.tell_stopped());
     use_future(move || async move {
-        while tick().await {
+        let mut pause = FIRST_CHECK_DELAY;
+        while wait(pause).await {
             if updates.is_due(now_unix()) {
-                updates.check(updates.memory.peek().skipped.clone());
+                updates.check(updates.passed_over());
             }
+            pause = TICK;
         }
     });
 }
 
 /// Waits for the next look, on the page's own clock. `false` where there is no page.
-async fn tick() -> bool {
+async fn wait(time: Duration) -> bool {
     let script = format!(
         "await new Promise((done) => setTimeout(done, {})); return true;",
-        TICK.as_millis()
+        time.as_millis()
     );
     document::eval(&script).join::<bool>().await.unwrap_or(false)
 }
@@ -104,7 +109,7 @@ impl Updates {
         use_context()
     }
 
-    fn begin() -> Self {
+    fn begin(signed_in: Signal<SignedIn>) -> Self {
         let updater = Arc::new(Updater::of_this_copy());
         let mut memory = Memory::read();
         let is_new = memory.runs(updater.version());
@@ -122,8 +127,9 @@ impl Updates {
             trouble: Signal::new(None),
             note: Signal::new(is_new.then_some(Note::Updated)),
             hidden: Signal::new(None),
-            failed_at: Signal::new(None),
+            checked: Signal::new(None),
             started_at: now_unix(),
+            signed_in,
         }
     }
 
@@ -144,7 +150,12 @@ impl Updates {
 
     /// Whether this copy updates itself.
     pub fn is_release(&self) -> bool {
-        self.updater.peek().build() != Build::Source
+        matches!(self.updater.peek().build(), Build::Release(_))
+    }
+
+    /// Whether a store updates this copy, so the app says nothing about updates.
+    pub fn is_the_stores(&self) -> bool {
+        self.updater.peek().build() == Build::Store
     }
 
     /// The version running.
@@ -160,13 +171,20 @@ impl Updates {
         }
     }
 
+    /// Whether the settings can be opened. Before the sign-in they can't, so there the app checks and offers whatever was
+    /// chosen in them: somebody whose app is too old to sign in has no other way to update it.
+    fn has_settings(&self) -> bool {
+        matches!(*self.signed_in.read(), SignedIn::As(_))
+    }
+
+    /// The version not to offer.
+    pub fn passed_over(&self) -> Option<Version> {
+        self.memory.read().skipped.clone().filter(|_| self.has_settings())
+    }
+
     fn is_due(&self, now: i64) -> bool {
-        let memory = self.memory.peek();
-        let first = self.started_at + i64::try_from(FIRST_CHECK_DELAY.as_secs()).unwrap_or(60);
-        // the offer of an earlier run went with it: a version known to wait is asked for again at each start
-        let is_forgotten = self.found.peek().is_none() && memory.waiting(&self.version()).is_some();
-        let checked_at = memory.checked_at.filter(|_| !is_forgotten);
-        memory.automatic && now >= next_check_at(checked_at, *self.failed_at.peek(), now, first)
+        let is_wanted = self.memory.peek().automatic || !self.has_settings();
+        is_wanted && now >= next_check_at(self.started_at, *self.checked.peek(), now)
     }
 
     /// Asks both forges, unless something is under way.
@@ -195,13 +213,18 @@ impl Updates {
         let now = now_unix();
         if matches!(status, Status::Failed(_)) {
             // what the last answer said stays: an offer already known is still there
-            self.failed_at.set(Some(now));
+            self.checked.set(Some(Checked::Unsettled(now)));
             self.trouble.set(Some(status));
             return;
         }
         // a release still without this system's file may be half way up: asked again as after a failure
         let is_partial = matches!(status, Status::NoBuild(_));
-        self.failed_at.set(is_partial.then_some(now));
+        let checked = if is_partial {
+            Checked::Unsettled
+        } else {
+            Checked::Answered
+        };
+        self.checked.set(Some(checked(now)));
         let newest = match &status {
             Status::Available(offer) => Some(offer.release.version.clone()),
             Status::NoBuild(version) | Status::Skipped(version) => Some(version.clone()),

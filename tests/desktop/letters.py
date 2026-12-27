@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 22:18:39.155068
-Revised: 2026/12/26 01:02:16.079285
+Revised: 2026/12/27 01:24:16.378514
 
 Type quickly in the real Windows app, and find every letter there.
 
@@ -50,10 +50,8 @@ def main() -> None:
         with sync_playwright() as playwright:
             copy.start()
             page = window_of(playwright, copy)
-            corner = page.locator(".corner")  # the settings, then back
-            corner.click()
-            page.get_by_role("button", name="English").click()
-            corner.click()
+            page.locator(".languages > button").click()
+            page.get_by_role("button", name="English", exact=True).click()
             type_everything(page)
     finally:
         copy.stop()

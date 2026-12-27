@@ -1,11 +1,11 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 17:08:54.085117
-+ Revised: 	2026/12/26 00:12:22.710127
++ Revised: 	2026/12/27 01:24:15.945791
 */
 
-//! The settings: what is chosen for this device, the updates, and who made the app. Signed in they are on the account's
-//! screen; before that they are behind the first screen's corner.
+//! The settings: what is chosen for this device, the updates, and who made the app. They are on the
+//! account's screen; before the sign-in only the language can be changed (`crates/ui/shared/src/languages.rs`).
 
 mod about;
 mod looks;

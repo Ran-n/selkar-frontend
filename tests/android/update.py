@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 18:46:22.190250
-Revised: 2026/12/25 00:14:26.213691
+Revised: 2026/12/27 01:24:16.352727
 
 Update the real Android app to a newer version on an emulator, as a person would, from a release served here.
 
@@ -134,7 +134,7 @@ class Phone:
 
 def walk(phone: Phone) -> None:
     """Update the app that is open."""
-    phone.reads(f"Selkar {NEWER} is available.", 150)
+    phone.reads(f"Selkar {NEWER} is available.", 60)
     phone.picture("offered")
     phone.press("Update")
     # Android's own screen for the permission opens; it is given from here, and Back returns to the app

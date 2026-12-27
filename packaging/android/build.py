@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 17:32:20.156370
-Revised: 2026/12/25 02:56:05.529747
+Revised: 2026/12/27 01:24:16.294046
 
 Build the Android packages of a release into dist/: one for each kind of processor and one that holds them all.
 
@@ -15,6 +15,8 @@ all is the highest: Android refuses a lower code than the installed one, so it i
 
 Usage: uv run --no-project --with blake3 --with pillow python packaging/android/build.py [ABI...]
 With one or more ABIs (x86_64), only their own packages are made, for a try on an emulator.
+With --play it makes only the bundle for Google Play instead: Play updates its apps itself and forbids them to, so the
+program has no updater and doesn't ask for the permission to install. It is uploaded to Play, never to a release.
 """
 
 import logging
@@ -31,7 +33,7 @@ import release_env  # packaging/, found through the path above
 from look import install_look
 from release_files import named, version, write_checksum
 from sdk_level import raise_sdk
-from signing import KEYS, Key, key, newest, sdk, sign
+from signing import KEYS, Key, key, newest, sdk, sign, sign_bundle
 
 ROOT = HERE.parents[1]
 APP = ROOT / "crates" / "app" / "selkar"
@@ -44,6 +46,7 @@ TRIPLES = {
     "x86_64": "x86_64-linux-android",
 }
 KIND = {"armeabi-v7a": 1000, "arm64-v8a": 2000, "x86_64": 4000, "universal": 5000}
+INSTALLING = "android.permission.REQUEST_INSTALL_PACKAGES"
 _log = logging.getLogger("packaging.android.build")
 
 
@@ -71,11 +74,11 @@ def build_env() -> dict[str, str]:
     return release_env.release_env({**os.environ, **named_tools, "SELKAR_GOOGLE_SERVICES": services})
 
 
-def build_library(abi: str, env: dict[str, str]) -> None:
+def build_library(abi: str, env: dict[str, str], target: str) -> None:
     """The program for `abi`, kept in STAGE: dx's next build writes the project again."""
     command = ["dx", "build", "--platform", "android", "--release", "--target", TRIPLES[abi]]
     _log.info("+ %s", " ".join(command))
-    subprocess.run(command, cwd=APP, check=True, env={**env, "SELKAR_RELEASE_TARGET": f"android-{abi}"})
+    subprocess.run(command, cwd=APP, check=True, env={**env, "SELKAR_RELEASE_TARGET": target})
     built = MAIN / "jniLibs" / abi / "libmain.so"
     if not built.exists():
         raise SystemExit(f"{built} is missing: dx changed where it puts the library")
@@ -91,8 +94,8 @@ def gradle(*arguments: str, env: dict[str, str], check: bool = True) -> None:
         subprocess.run([str(wrapper), *arguments, "--quiet"], cwd=PROJECT, check=check, env=env)
 
 
-def package(kind: str, abis: list[str], *, env: dict[str, str], with_key: Key) -> Path:
-    """The signed package of `kind`, holding `abis`."""
+def fill_project(kind: str, abis: list[str]) -> Path:
+    """Put the libraries of `abis` and the version of `kind` in the project; answers where Gradle leaves its files."""
     shutil.rmtree(MAIN / "jniLibs", ignore_errors=True)
     for abi in abis:
         shutil.copytree(STAGE / abi, MAIN / "jniLibs" / abi)
@@ -101,20 +104,46 @@ def package(kind: str, abis: list[str], *, env: dict[str, str], with_key: Key) -
     script.write_text(re.sub(r'versionName = "[^"]*"', f'versionName = "{version()}"', text), encoding="utf-8")
     outputs = PROJECT / "app" / "build" / "outputs"
     shutil.rmtree(outputs, ignore_errors=True)
-    gradle("assembleRelease", env=env)
-    found = list(outputs.glob("apk/release/*.apk"))
+    return outputs
+
+
+def only(found: list[Path]) -> Path:
+    """The one file Gradle made. It is checked before it is signed: a leaked path never gets a signature."""
     if len(found) != 1:
         raise SystemExit(f"Gradle made {[path.name for path in found]}, not one package")
-    release_env.check(found[0])  # before it is signed: a leaked path never gets a signature
+    release_env.check(found[0])
+    return found[0]
+
+
+def package(kind: str, abis: list[str], *, env: dict[str, str], with_key: Key) -> Path:
+    """The signed package of `kind`, holding `abis`."""
+    outputs = fill_project(kind, abis)
+    gradle("assembleRelease", env=env)
+    unsigned = only(list(outputs.glob("apk/release/*.apk")))
     out = named(f"-android-{kind}.apk")
-    sign(found[0], out, with_key)
+    sign(unsigned, out, with_key)
     _log.info("%s", out)
     return out
 
 
+def bundle(abis: list[str], *, env: dict[str, str], with_key: Key) -> None:
+    """The signed bundle for Google Play, without the updater's permission."""
+    manifest = MAIN / "AndroidManifest.xml"
+    kept, dropped = re.subn(rf"\s*<uses-permission[^>]*{INSTALLING}[^>]*/>", "", manifest.read_text("utf-8"))
+    if dropped != 1:
+        raise SystemExit(f"{manifest} asks {dropped} times for {INSTALLING}, not once")
+    manifest.write_text(kept, encoding="utf-8")
+    outputs = fill_project("universal", abis)
+    gradle("bundleRelease", env=env)
+    out = named("-android-play.aab")
+    sign_bundle(only(list(outputs.glob("bundle/release/*.aab"))), out, with_key)
+    _log.info("%s", out)
+
+
 def main() -> None:
     """Build the packages asked for."""
-    asked = sys.argv[1:]
+    is_for_play = "--play" in sys.argv[1:]
+    asked = [word for word in sys.argv[1:] if word != "--play"]
     if unknown := [abi for abi in asked if abi not in TRIPLES]:
         raise SystemExit(f"{unknown} is none of {list(TRIPLES)}")
     abis = asked or list(TRIPLES)
@@ -124,9 +153,12 @@ def main() -> None:
         shutil.rmtree(old, ignore_errors=True)
     try:
         for abi in abis:
-            build_library(abi, env)
+            build_library(abi, env, "android-play" if is_for_play else f"android-{abi}")
         install_look(PROJECT)
         raise_sdk(PROJECT)
+        if is_for_play:
+            bundle(abis, env=env, with_key=with_key)
+            return
         kinds = {abi: [abi] for abi in abis} | ({} if asked else {"universal": abis})
         for kind, held in kinds.items():
             write_checksum(package(kind, held, env=env, with_key=with_key))

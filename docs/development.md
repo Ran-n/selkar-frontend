@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:14.408173
-+ Revised: 	2026/12/25 02:56:05.456861
++ Revised: 	2026/12/27 01:24:16.234412
 -->
 
 # Development guide
@@ -128,6 +128,7 @@ from one place, `ReleaseFile` in `crates/platform/updater/src/target.rs`; `cargo
 | --- | --- |
 | The `release` workflow, on a tag | `…-windows-x86_64-setup.exe`, `…-windows-x86_64-portable.exe`, `…-web.zip` |
 | The maintainer's computer | `…-android-universal.apk`, and one for each of `arm64-v8a`, `armeabi-v7a` and `x86_64` |
+| The maintainer's computer, with `build.py --play` | `…-android-play.aab`, for Google Play alone: without the updater, never on a release. Selkar isn't on Play yet |
 
 Running the workflow by hand on `main` rehearses it all but the draft. The scripts work the same on any Windows computer:
 

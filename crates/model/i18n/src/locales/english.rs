@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 15:15:32.868414
-+ Revised: 	2026/12/26 00:12:22.547975
++ Revised: 	2026/12/27 01:24:15.657548
 */
 
 //! English.
@@ -105,7 +105,7 @@ pub(crate) static ENGLISH: Strings = Strings {
         no_build: "Selkar {0} is out, but has no build for this system yet.",
         skipped: "Selkar {0} is available; you chose to skip it.",
         failed: "Couldn’t check for updates: {0}.",
-        automatic: "Check every day",
+        automatic: "Look for new versions by itself",
         check: "Check now",
         unskip: "Stop skipping {0}",
         update: "Update and restart",
