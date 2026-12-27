@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/24 12:22:01.176251
-+ Revised: 	2026/12/27 01:48:40.858404
++ Revised: 	2026/12/27 05:02:34.441627
 -->
 
 # Changelog
@@ -12,6 +12,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Fixed
+
+- Fixed scrolled pages showing under the clock and the other icons of an Android phone's status bar.
 
 ## [0.5.0] - 2026-12-27
 
